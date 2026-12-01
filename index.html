@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vua Tin Học</title><style>[hidden]{display:none!important}html,body{margin:0}</style><script src="cau-hinh.js"></script><script src="dia-bank.js"></script></head><body>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vua Tin Học</title><style>[hidden]{display:none!important}html,body{margin:0}</style><script src="cau-hinh.js"></script><script src="dia-bank.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f2a5a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vua Học Bá"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"></head><body>
 <script>/* ================= ĐỒ HOẠ NHẸ CHO MÁY YẾU (12/11, mục 46) — chạy TRƯỚC mọi thứ khác
    3 mức: dep (Đẹp) · can (Cân bằng: 30 hình/giây, ảnh nét vừa, bỏ kính mờ) · nhe (Nhẹ/Speed: 15 hình/giây, ảnh nét thường,
    tắt hiệu ứng nền, chiêu, chuyển cảnh, nhân vật đứng yên — dùng nhánh "giảm chuyển động" sẵn có của game).
@@ -4610,7 +4610,7 @@ const BANK=[{"c":"2026-TT-S-BACNINH-0548-P1-C01","t":"MANG","md":"TN","nh":"Chun
    Đăng nhập, xác thực, vai trò, bạn kèm, hộp duyệt, trang phục, xu dùng chung. Mỗi môn có chủ đề, câu hỏi, thuật ngữ, chiêu riêng.
    Hành trình Việt Nam có tiến độ riêng từng môn (FG.vn của môn đang học, môn kia cất ở FG.vnTin / FG.vnDia). */
 const MON_DS={tin:{ten:'Tin học',app:'Vua Tin Học'},dia:{ten:'Địa lí',app:'Vua Địa Lí'}};
-const MON=(()=>{let m='';try{m=(new URLSearchParams(location.search).get('mon')||'').toLowerCase();if(MON_DS[m])localStorage.setItem('cgt-mon',m);else m=localStorage.getItem('cgt-mon')||''}catch(e){}return MON_DS[m]?m:'tin'})();
+const MON=(()=>{let m='';try{m=(new URLSearchParams(location.search).get('mon')||'').toLowerCase();if(MON_DS[m])localStorage.setItem('cgt-mon',m);else m=localStorage.getItem('cgt-mon')||'';if(!(new URLSearchParams(location.search).get('mon'))&&/^#nh-G1[0-2]/.test(location.hash)&&MON_DS.dia&&m!=='dia'){m='dia';localStorage.setItem('cgt-mon',m);window.__monAuto=1}}catch(e){}return MON_DS[m]?m:'tin'})();
 window.MON=MON;
 const monOf=c=>/^G[A-Z0-9]/.test(String(c||''))&&c!=='GT'?'dia':'tin';
 window.monOf=monOf;
@@ -5116,7 +5116,7 @@ FG.vn=FG.vn||{};
 const VN_BAC=['SS','S','A','B','C','D','G'];
 const vnBac=(pct,allOk)=>pct>=100&&allOk?'SS':pct>=90?'S':pct>=80?'A':pct>=65?'B':pct>=50?'C':pct>=30?'D':'G';
 const vnPass=b=>b&&VN_BAC.indexOf(b)<=3;
-const vnOpen=i=>i===0||vnPass((FG.vn[VN_P[i-1][0]]||{}).bac);
+const vnOpen=i=>i===0||(window.lopKhoi&&window.lopKhoi()===12)||vnPass((FG.vn[VN_P[i-1][0]]||{}).bac);
 /* ghi kết quả vào câu gốc trong ngân hàng, để tiến độ ôn theo chủ đề cũng tăng */
 const _qrV=qRef;qRef=function(q){const T=TOPIC;if(T&&T.vn)return VN_REF.get(q)||null;return _qrV(q)};
 const _acV=afterCheck;afterCheck=function(q){_acV(q);try{if(!TOPIC.vn||RUN.phase!=='done')return;const r=VN_REF.get(q),c={ok:3,fix:2,miss:1,skip:1}[RUN.res[RUN.idx]]||0;if(r&&c){FG.kq[r]=Math.max(FG.kq[r]||0,c);fSave()}}catch(e){}};
@@ -7741,7 +7741,7 @@ const RR=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect
 function sang(c,on,f){c.save();if(!on){c.globalAlpha*=.45;c.filter='grayscale(.8)'}f();c.restore();}
 function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=a;c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=1}
 function ve(cv,g,lit,bang,t){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const [m1,m2,ac]=MAU[g]||MAU.A,k=khoi();
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const [m1,m2,ac]=((window.MON==='dia'&&window.__dia&&__dia.MAU[g])||(window.__tinX&&__tinX.MAU[g])||MAU[g]||MAU.A),k=khoi();
   /* tường, sàn */
   const gw=c.createLinearGradient(0,0,0,H);gw.addColorStop(0,m1);gw.addColorStop(.88,m2);gw.addColorStop(.88,'#d9cdb8');gw.addColorStop(1,'#c4b59c');c.fillStyle=gw;c.fillRect(0,0,W,H);
   c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=1;for(let x=-H;x<W;x+=48){c.beginPath();c.moveTo(x,H);c.lineTo(x+H*.1,H*.88);c.stroke()}
@@ -7750,12 +7750,12 @@ function ve(cv,g,lit,bang,t){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clie
   c.fillStyle='#fff';RR(c,W*.04,H*.1,110*S,90*S,8);c.fill();const sky=c.createLinearGradient(0,H*.1,0,H*.1+90*S);sky.addColorStop(0,'#bfe2ff');sky.addColorStop(1,'#eaf6ff');c.fillStyle=sky;RR(c,W*.04+6,H*.1+6,110*S-12,90*S-12,5);c.fill();
   c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(W*.04+55*S,H*.1);c.lineTo(W*.04+55*S,H*.1+90*S);c.stroke();
   /* đồ vật theo phòng: mỗi món sáng khi lit > ngưỡng */
-  const items=DO[g]||DO.A,n=k===10?3:k===11?4:items.length;
+  const items=(window.MON==='dia'&&window.__dia&&__dia.DO[g])||(window.__tinX&&__tinX.DO[g])||DO[g]||DO.A,n=k===10?3:k===11?4:items.length;
   const xs=n<=3?[.2,.5,.8]:n===4?[.14,.38,.62,.86]:[.1,.3,.5,.7,.9];
   items.slice(0,n).forEach((f,i)=>{const on=lit>i/Math.max(1,n)||lit>=1;const x=W*xs[i%xs.length];sang(c,on,()=>f(c,x,fy,S,t,ac,on));if(on&&lit>=1)glow(c,x,fy-60*S,80*S,'rgba(255,240,180,.55)',.6)});
   /* bảng trên tường */
   const bw=Math.min(240*S,W*.52),bh=56*S,bx=W/2-bw/2,by=H*.05;c.fillStyle='#24433a';RR(c,bx,by,bw,bh,8);c.fill();c.strokeStyle='#8a6a4a';c.lineWidth=5;c.stroke();
-  c.fillStyle='rgba(255,255,255,.92)';c.font=`700 ${13*S}px system-ui`;c.textAlign='center';c.fillText(TEN[g]||'',W/2,by+21*S);
+  c.fillStyle='rgba(255,255,255,.92)';c.font=`700 ${13*S}px system-ui`;c.textAlign='center';c.fillText((window.MON==='dia'&&window.__dia&&__dia.TEN[g])||(window.__tinX&&__tinX.TEN[g])||TEN[g]||'',W/2,by+21*S);
   c.font=`600 ${11*S}px system-ui`;c.fillStyle='#ffe9a8';let b=bang||'';while(c.measureText(b).width>bw-20&&b.length>6)b=b.slice(0,-2);if(b!==bang&&bang)b+='…';c.fillText(b,W/2,by+40*S);
   if(k===12){const kx=W-112*S;c.fillStyle='#ffd23f';RR(c,kx,H*.06,100*S,48*S,6);c.fill();c.fillStyle='#4a2a00';c.font=`800 ${10*S}px system-ui`;const con=Math.ceil((new Date(2027,5,11)-new Date(new Date().toDateString()))/864e5);c.fillText('THI TỐT NGHIỆP',kx+50*S,H*.06+15*S);c.font=`900 ${15*S}px system-ui`;c.fillText(con>0?'Còn '+con+' ngày':con>=-1?'Đang thi!':'Đã thi xong',kx+50*S,H*.06+32*S);c.font=`700 ${8.5*S}px system-ui`;c.fillText('11–12/6/2027',kx+50*S,H*.06+44*S)}
   if(lit>=1){for(let i=0;i<24;i++){const a=(Math.sin(t*2+i)+1)/2;c.fillStyle=`rgba(255,220,90,${.3+.6*a})`;const x=(i*97)%W,y=(i*53)%(fy*.9)+20;star(c,x,y,3+3*a)}}
@@ -8907,7 +8907,7 @@ function draw(){const old=document.getElementById('p58c');if(old)old.remove();if
   const x=document.querySelector('#qbody .xc');if(!x)return;
   const d=document.createElement('div');d.id='p58c';d.className='p58-c';d.setAttribute('role','listbox');d.setAttribute('aria-label','Chọn dạng của chữ '+C.b);
   d.innerHTML='<div class="p58-ch">'+v.map((c,i)=>'<button type="button" role="option" data-i="'+i+'" aria-selected="'+(i===C.i)+'" class="'+(i===C.i?'on':'')+'">'+c+'</button>').join('')+'</div><small>Bấm <b>'+C.b+'</b> lại hoặc ← → để đổi · <b>Cách</b> để chọn · Esc để huỷ</small>';
-  const tray=x.querySelector('.xc-tray');(tray||x).insertAdjacentElement(tray?'afterend':'beforeend',d);
+  const sl=x.querySelector('.xc-slots');(sl||x).insertAdjacentElement(sl?'beforebegin':'afterbegin',d);
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{C.i=+b.dataset.i;choose(q,C.st)})}
 function choose(q,st){if(!C)return;const v=variants(q,st,C.b),ch=v[((C.i%v.length)+v.length)%v.length];C=null;
   const used=new Set(st.slot.filter(x=>x!==null)),tile=st.order.find(i=>!used.has(i)&&q.letters[i]===ch),e=st.slot.indexOf(null);
@@ -9119,6 +9119,674 @@ else{hold=true;setTimeout(()=>ask(S),700)}
 window.__p65={save,restore,KEY};
 })();
 
+/* ===== ITEM 66 · NÚT "QUAY LẠI" CỦA ĐIỆN THOẠI ĐÓNG TỪNG BẢNG + TẠM DỪNG ĐỒ HOẠ KHI BẢNG PHỦ MÀN HÌNH · 27/11 =====
+ 1) Mở bảng (Kỹ năng, Chủ đề, Tủ đồ, Bản đồ, …) → thêm một bước lịch sử; bấm "quay lại" của máy chỉ đóng bảng trên cùng, về đúng phần vừa chơi (không thoát ra ngoài).
+ 2) Có bảng phủ màn hình → dừng vẽ cảnh tàu chạy và hoạt ảnh CSS phía sau (đỡ nóng máy, đỡ tốn pin); đóng bảng thì chạy lại. */
+(function(){
+const IDS=new Set(['topics','lawPanel','forge','ward','luyen','phanbien','kynang','vnmap','toatau','datlai','tukhoa','xuong','chieu','menu']);
+const isOv=e=>e&&e.nodeType===1&&e.parentElement===document.body&&(IDS.has(e.id)||e.classList.contains('topics'));
+const order=[];let skip=0;window.__p66o=()=>[order.slice(),skip];
+const vis=e=>!e.hidden;
+const heavy=e=>e.id!=='menu'; /* menu chỉ là danh sách nhỏ, cảnh phía sau vẫn thấy → không dừng */
+function pauseState(){
+ const p=order.some(id=>{const e=document.getElementById(id);return e&&vis(e)&&heavy(e)});
+ if(window.__p66pause!==p){window.__p66pause=p;document.body.classList.toggle('p66-ov',p);try{if(!p)J.last=performance.now()}catch(e){}}
+}
+function opened(e){const id=e.id||(e.id='p66-'+Math.random().toString(36).slice(2,7));if(order.includes(id))return;order.push(id);try{history.pushState({p66:1},'')}catch(x){}pauseState()}
+function closed(e){const i=order.indexOf(e.id);if(i<0){pauseState();return}order.splice(i,1);skip++;try{history.back()}catch(x){skip--}pauseState()}
+function scan(e){if(!isOv(e))return;if(vis(e))opened(e);else closed(e)}
+new MutationObserver(ms=>{for(const m of ms){
+ if(m.type==='attributes'){const e=m.target;if(isOv(e)){if(vis(e))opened(e);else closed(e)}}
+ else m.addedNodes.forEach(n=>{if(isOv(n)&&vis(n))opened(n)})}
+}).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
+document.querySelectorAll('body > *').forEach(e=>{if(isOv(e)&&vis(e))opened(e)});
+addEventListener('popstate',()=>{
+ if(skip>0){skip--;return}
+ while(order.length){const id=order.pop();const e=document.getElementById(id);
+  if(!e||!vis(e))continue;
+  const b=e.querySelector('[id$="Close"],[data-close],.close,.x,button[aria-label*="Đóng"],button[aria-label*="đóng"]');
+  if(b)b.click();
+  if(vis(e))e.hidden=true;
+  pauseState();return}
+ pauseState();
+});
+/* dừng cảnh tàu chạy khi có bảng phủ màn hình */
+if(typeof jFrame==='function'){const _jf=jFrame;jFrame=function(now){if(window.__p66pause){try{J.last=now}catch(e){}requestAnimationFrame(jFrame);return}return _jf.apply(this,arguments)}}
+const st=document.createElement('style');st.textContent='body.p66-ov #game *,body.p66-ov #game *::before,body.p66-ov #game *::after{animation-play-state:paused!important}';document.head.appendChild(st);
+})();
+
+/* ===== ITEM 67 · KÉO DANH SÁCH TRÊN ĐIỆN THOẠI MƯỢT HƠN · 27/11 =====
+ - Điện thoại (cảm ứng): bỏ hiệu ứng làm mờ nền (backdrop-filter) — tốn GPU nhất khi cuộn.
+ - Đang kéo/cuộn: tạm dừng mọi hoạt ảnh CSS, vòng vẽ cảnh tàu; ngừng kéo 0,2 giây thì chạy lại.
+ - Danh sách thẻ dài: chỉ vẽ những thẻ đang thấy (content-visibility).
+ - Cuộn không "lan" ra nền phía sau. */
+(function(){
+const d=document.documentElement;
+const st=document.createElement('style');
+st.textContent=`
+@media (hover:none) and (pointer:coarse){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.topics{background:color-mix(in srgb,var(--bg) 98%,transparent)}}
+html.p67-scr *,html.p67-scr *::before,html.p67-scr *::after{animation-play-state:paused!important}
+.nh-card,.tcard,.topic-card,.kh-card,.pb-item,.dl-row,.wcard,.lt-grp{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.topics,.topics-in,.tcards,#sheet,.menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tcards,.topics-in{touch-action:pan-y}
+`;
+document.head.appendChild(st);
+let t=0;
+function on(){if(!d.classList.contains('p67-scr')){d.classList.add('p67-scr');window.__p67scroll=true}clearTimeout(t);t=setTimeout(()=>{d.classList.remove('p67-scr');window.__p67scroll=false;try{J.last=performance.now()}catch(e){}},220)}
+addEventListener('scroll',on,{capture:true,passive:true});
+addEventListener('touchmove',on,{capture:true,passive:true});
+/* tạm dừng vòng vẽ cảnh tàu khi đang cuộn */
+if(typeof jFrame==='function'){const _jf=jFrame;jFrame=function(now){if(window.__p67scroll){try{J.last=now}catch(e){}requestAnimationFrame(jFrame);return}return _jf.apply(this,arguments)}}
+})();
+
+/* ===== ITEM 68 · PHÒNG KỸ NĂNG ĐỊA LÍ · 30/11 =====
+ Chỉ chạy khi học môn Địa lí. 4 nhóm kỹ năng, 24 quy trình, dùng đúng khung 4 bước của môn Tin (Xem · Ráp · Sửa lỗi · Thử thách).
+ A Đọc Atlat và bản đồ · B Biểu đồ · C Xử lí số liệu · D Nhận xét bảng số liệu và giải thích. */
+(function(){
+if(window.MON!=='dia'||typeof LT_ALL==='undefined'||typeof LT==='undefined'||typeof LTW==='undefined')return;
+const vn=n=>String(n).replace('.',','),fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const R=ltRand,PK=pickR;
+/* ---------- hình minh hoạ nhỏ (SVG vẽ bằng code) ---------- */
+const COL=['#2f6fe0','#f59e0b','#139a5c','#d2433f','#8b5cf6','#0ea5b7'];
+const SV=(h,inner)=>`<svg class="dl-svg" viewBox="0 0 260 ${h}" role="img" aria-hidden="true">${inner}</svg>`;
+function pieSVG(parts,hi){const cx=70,cy=66,r=54;let a0=-Math.PI/2,s='';const tot=parts.reduce((x,p)=>x+p[1],0);
+ parts.forEach((p,i)=>{const a1=a0+p[1]/tot*Math.PI*2,x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),big=a1-a0>Math.PI?1:0;
+  s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${big} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${COL[i%6]}" opacity="${hi==null||hi===i?1:.28}" stroke="#fff" stroke-width="2"/>`;
+  s+=`<rect x="150" y="${22+i*22}" width="12" height="12" rx="3" fill="${COL[i%6]}"/><text x="168" y="${32+i*22}" font-size="12" fill="currentColor">${esc(p[0])} · ${vn(p[1])}%</text>`;a0=a1});
+ return SV(132,s)}
+function barSVG(vals,labels,hiIdx){const mx=Math.max(...vals),n=vals.length,w=200/n;let s='<line x1="30" y1="104" x2="250" y2="104" stroke="#8892a6" stroke-width="2"/><line x1="30" y1="10" x2="30" y2="104" stroke="#8892a6" stroke-width="2"/>';
+ vals.forEach((v,i)=>{const h=v/mx*86,x=38+i*w+w*.15;s+=`<rect x="${x.toFixed(1)}" y="${(104-h).toFixed(1)}" width="${(w*.7).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${hiIdx===i?'#f59e0b':COL[0]}"/><text x="${(x+w*.35).toFixed(1)}" y="120" font-size="11" text-anchor="middle" fill="currentColor">${esc(labels[i])}</text>`});return SV(128,s)}
+function lineSVG(vals,labels,col){const mx=Math.max(...vals)*1.05,mn=Math.min(...vals)*.9,n=vals.length,pts=vals.map((v,i)=>[40+i*(200/(n-1)),104-(v-mn)/(mx-mn)*88]);
+ let s='<line x1="30" y1="104" x2="250" y2="104" stroke="#8892a6" stroke-width="2"/><line x1="30" y1="10" x2="30" y2="104" stroke="#8892a6" stroke-width="2"/>';
+ s+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col||COL[3]}" stroke-width="3" stroke-linejoin="round"/>`;
+ pts.forEach((p,i)=>{s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${col||COL[3]}"/><text x="${p[0].toFixed(1)}" y="120" font-size="11" text-anchor="middle" fill="currentColor">${esc(labels[i])}</text>`});return SV(128,s)}
+function areaSVG(series,labels){const n=labels.length,xs=labels.map((_,i)=>40+i*(200/(n-1)));let s='';const base=new Array(n).fill(0);
+ series.forEach((ser,k)=>{const top=ser.map((v,i)=>base[i]+v),up=top.map((v,i)=>`${xs[i].toFixed(1)},${(104-v/100*90).toFixed(1)}`),dn=base.map((v,i)=>`${xs[i].toFixed(1)},${(104-v/100*90).toFixed(1)}`).reverse();
+  s+=`<polygon points="${up.concat(dn).join(' ')}" fill="${COL[k%6]}" opacity=".85" stroke="#fff" stroke-width="1.5"/>`;top.forEach((v,i)=>base[i]=v)});
+ s+='<line x1="40" y1="104" x2="240" y2="104" stroke="#8892a6" stroke-width="2"/>';labels.forEach((l,i)=>{s+=`<text x="${xs[i].toFixed(1)}" y="120" font-size="11" text-anchor="middle" fill="currentColor">${esc(l)}</text>`});return SV(128,s)}
+const tbl=(head,rows,hl)=>`<table class="lt-tb dl-tb"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr class="${hl===i?'hl':''}">${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+const frm=(f,txt)=>boxHTML([['Công thức',f,'ok']].concat(txt||[]));
+const OPT=(a,b)=>mkOpts(a,b);
+/* ---------- A. Đọc Atlat và bản đồ ---------- */
+const DIA={
+'DL-A-01':{name:'Đọc một bản đồ đúng thứ tự',book:'Địa 10 · Sử dụng bản đồ',
+ watch:LTW(['Tên bản đồ','Tỉ lệ','Kí hiệu','Kinh vĩ tuyến','Nội dung'],['Đọc tên bản đồ: cho biết bản đồ nói về chủ đề gì, ở lãnh thổ nào.','Xem tỉ lệ: cho biết 1 cm trên bản đồ ứng với bao nhiêu km ngoài thực địa.','Đọc bảng chú giải: hiểu mỗi kí hiệu, màu sắc có nghĩa gì.','Dùng kinh tuyến, vĩ tuyến để xác định hướng và toạ độ.','Đọc nội dung chính rồi mới trả lời câu hỏi.']),
+ build:{kind:'order',items:['Đọc tên và chủ đề của bản đồ','Xem tỉ lệ bản đồ','Đọc bảng chú giải','Xác định phương hướng, kinh vĩ độ','Đọc nội dung bản đồ để trả lời câu hỏi'],prompt:'Xếp các bước đọc một bản đồ em chưa từng thấy.'},
+ fix:{kind:'pick',lines:['Xem tên bản đồ để biết chủ đề','Bỏ qua chú giải cho nhanh','Dùng tỉ lệ để tính khoảng cách thực','Dùng kinh vĩ tuyến để xác định toạ độ'],bad:[1],opts:{1:['Đọc chú giải để hiểu từng kí hiệu','Đoán nghĩa kí hiệu theo màu sắc','Chỉ nhìn màu nền']},ans:{1:0},prompt:'Một bước đọc bản đồ chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const S=PK([500000,1000000,2000000]),d=R(2,9);return{S,d,ans:d*S/100000}},prompt:s=>`Bản đồ tỉ lệ <b>1 : ${fmt(s.S)}</b>. Hai điểm cách nhau <b>${s.d} cm</b> trên bản đồ. Ngoài thực địa chúng cách nhau bao nhiêu <b>km</b>?`,view:s=>boxHTML([['Tỉ lệ','1 : '+fmt(s.S)],['Trên bản đồ',s.d+' cm']])}},
+'DL-A-02':{name:'Kinh độ, vĩ độ và bán cầu',book:'Địa 10 · Hệ thống kinh vĩ tuyến',
+ watch:LTW(['Vĩ tuyến','Kinh tuyến','Toạ độ','Bán cầu'],['Vĩ tuyến chạy ngang. Xích đạo là vĩ tuyến 0°; phía trên là vĩ độ Bắc, phía dưới là vĩ độ Nam.','Kinh tuyến chạy dọc từ cực Bắc xuống cực Nam. Kinh tuyến gốc 0° đi qua Gi-ni-uých.','Toạ độ địa lí của một điểm gồm vĩ độ và kinh độ.','Phần đất nước ta nằm ở bán cầu Bắc và bán cầu Đông.']),
+ build:{kind:'order',items:['Xác định xích đạo và kinh tuyến gốc','Tìm vĩ tuyến đi qua điểm cần xác định','Đọc số vĩ độ, ghi Bắc hoặc Nam','Tìm kinh tuyến đi qua điểm, đọc kinh độ Đông hoặc Tây','Viết toạ độ: vĩ độ trước, kinh độ sau'],prompt:'Xếp các bước xác định toạ độ địa lí của một điểm.'},
+ fix:{kind:'pick',lines:['Xích đạo là vĩ tuyến 0°','Kinh tuyến gốc đi qua Gi-ni-uých','Phía trên xích đạo là vĩ độ Nam','Việt Nam nằm ở bán cầu Bắc'],bad:[2],opts:{2:['Phía trên xích đạo là vĩ độ Bắc','Phía trên xích đạo là kinh độ Bắc','Phía trên xích đạo là vĩ độ Đông']},ans:{2:0},prompt:'Một câu nói sai về vĩ độ. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Bán cầu Bắc','Bán cầu Nam'],take:6,items:[['Hà Nội (Việt Nam)',0],['Bắc Kinh (Trung Quốc)',0],['Mát-xcơ-va (Nga)',0],['Tô-ki-ô (Nhật Bản)',0],['Xít-ni (Ô-xtrây-li-a)',1],['Cáp-taoun (Nam Phi)',1],['Bu-ê-nốt Ai-rét (Ác-hen-ti-na)',1],['Ô-clen (Niu Di-lân)',1]],prompt:'Các thành phố này nằm ở bán cầu nào (xét theo vĩ độ)?'}},
+'DL-A-03':{name:'Tra cứu Atlat Địa lí Việt Nam',book:'Địa 12 · Kĩ năng sử dụng Atlat',
+ watch:LTW(['Yêu cầu','Mục lục','Trang bản đồ','Chú giải','Trả lời'],['Đọc kĩ câu hỏi: cần biết đối tượng nào, ở đâu, năm nào.','Mở mục lục Atlat, tìm tên chủ đề liên quan. Số trang có thể khác giữa các lần xuất bản, nên tìm theo tên chủ đề.','Mở đúng trang; nhiều đối tượng cần xem thêm bản đồ nhỏ ở góc trang.','Đọc chú giải của trang đó trước khi đọc bản đồ.','Trả lời bằng thông tin đã đọc, ghi rõ tên đối tượng và vị trí.']),
+ build:{kind:'order',items:['Đọc kĩ yêu cầu của câu hỏi','Tìm chủ đề trong mục lục Atlat','Mở đúng trang bản đồ','Đọc chú giải của trang','Đối chiếu bản đồ và trả lời'],prompt:'Xếp các bước tra cứu Atlat để trả lời câu hỏi.'},
+ fix:{kind:'pick',lines:['Tìm chủ đề trong mục lục','Mở trang rồi bỏ qua chú giải','Xem cả bản đồ nhỏ ở góc trang','Ghi tên đối tượng khi trả lời'],bad:[1],opts:{1:['Mở trang rồi đọc chú giải trước','Mở trang rồi chỉ nhìn màu sắc','Mở trang rồi đoán đáp án']},ans:{1:0},prompt:'Một bước tra Atlat chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const Q=[['phân bố các mỏ than, dầu khí','Địa chất – khoáng sản'],['lượng mưa và nhiệt độ các trạm khí tượng','Khí hậu'],['mật độ dân số các tỉnh','Dân số'],['sản lượng lúa của các tỉnh','Nông nghiệp'],['các tuyến đường sắt, quốc lộ','Giao thông'],['các vườn quốc gia','Sinh vật'],['các nhà máy nhiệt điện, thuỷ điện','Công nghiệp năng lượng']];const q=PK(Q);return{q:q[0],ans:q[1],opts:OPT(q[1],Q.map(x=>x[1]))}},s=>`Để tìm <b>${s.q}</b>, em mở nhóm bản đồ nào trong Atlat?`,null,'Tìm theo tên chủ đề trong mục lục.','Nhìn từ khoá trong câu hỏi để chọn chủ đề.')},
+'DL-A-04':{name:'Đọc kí hiệu trên bản đồ',book:'Địa 10 · Các loại kí hiệu bản đồ',
+ watch:[{cap:'Kí hiệu điểm: biểu hiện đối tượng ở một chỗ nhỏ như nhà máy, mỏ, cảng, sân bay.',v:()=>boxHTML([['Điểm','nhà máy · mỏ · cảng · sân bay','ok']])},{cap:'Kí hiệu đường: biểu hiện đối tượng kéo dài như đường sắt, quốc lộ, sông, ranh giới.',v:()=>boxHTML([['Đường','đường sắt · quốc lộ · sông · ranh giới','ok']])},{cap:'Kí hiệu diện tích (vùng): biểu hiện đối tượng trải trên một vùng như rừng, vùng trồng lúa, đất phù sa.',v:()=>boxHTML([['Diện tích','rừng · vùng trồng lúa · đất phù sa','ok']])}],
+ build:{kind:'order',items:['Tìm bảng chú giải','Xác định kí hiệu thuộc dạng điểm, đường hay diện tích','Đối chiếu hình dạng và màu với chú giải','Gọi tên đối tượng và nói vị trí của nó'],prompt:'Xếp các bước đọc một kí hiệu trên bản đồ.'},
+ fix:{kind:'pick',lines:['Mỏ than: kí hiệu điểm','Đường sắt: kí hiệu đường','Rừng: kí hiệu điểm','Sân bay: kí hiệu điểm'],bad:[2],opts:{2:['Rừng: kí hiệu diện tích (vùng)','Rừng: kí hiệu đường','Rừng: kí hiệu đường chuyển động']},ans:{2:0},prompt:'Một kí hiệu bị xếp sai dạng. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Kí hiệu điểm','Kí hiệu đường','Kí hiệu diện tích'],take:6,items:[['Nhà máy thuỷ điện',0],['Mỏ than',0],['Cảng biển',0],['Sân bay',0],['Đường sắt',1],['Quốc lộ',1],['Sông, kênh đào',1],['Ranh giới tỉnh',1],['Vùng trồng lúa',2],['Rừng',2],['Vùng đất phù sa',2]],prompt:'Mỗi đối tượng thường dùng dạng kí hiệu nào?'}},
+'DL-A-05':{name:'Các phương pháp biểu hiện đối tượng địa lí',book:'Địa 10 · Phương pháp biểu hiện trên bản đồ',
+ watch:[{cap:'Phương pháp kí hiệu: dùng hình nhỏ đặt đúng vị trí, ví dụ các nhà máy, mỏ khoáng sản.',v:()=>boxHTML([['Kí hiệu','điểm công nghiệp, mỏ']])},{cap:'Phương pháp chấm điểm: mỗi chấm là một số lượng nhất định, ví dụ phân bố dân cư.',v:()=>boxHTML([['Chấm điểm','1 chấm = 1 000 người']])},{cap:'Kí hiệu đường chuyển động: mũi tên chỉ hướng và khối lượng, ví dụ luồng hàng hoá, gió, di dân.',v:()=>boxHTML([['Đường chuyển động','luồng hàng, gió, di dân']])},{cap:'Bản đồ – biểu đồ: đặt biểu đồ nhỏ lên từng đơn vị lãnh thổ để thể hiện cơ cấu.',v:()=>boxHTML([['Bản đồ – biểu đồ','cơ cấu GDP của từng tỉnh']])}],
+ build:{kind:'order',items:['Xác định đối tượng cần biểu hiện','Xét đối tượng phân bố theo điểm, đường hay vùng','Chọn phương pháp thích hợp','Thiết kế kí hiệu và bảng chú giải'],prompt:'Xếp các bước chọn phương pháp thể hiện một đối tượng lên bản đồ.'},
+ fix:{kind:'pick',lines:['Các nhà máy → phương pháp kí hiệu','Luồng di dân → kí hiệu đường chuyển động','Phân bố dân cư bằng chấm nhỏ → chấm điểm','Cơ cấu GDP từng tỉnh → kí hiệu đường chuyển động'],bad:[3],opts:{3:['Cơ cấu GDP từng tỉnh → bản đồ – biểu đồ','Cơ cấu GDP từng tỉnh → chấm điểm','Cơ cấu GDP từng tỉnh → kí hiệu điểm']},ans:{3:0},prompt:'Một cặp ghép phương pháp chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const Q=[['các nhà máy thuỷ điện trên lãnh thổ','Phương pháp kí hiệu'],['hướng và khối lượng hàng hoá xuất khẩu','Kí hiệu đường chuyển động'],['phân bố dân cư, mỗi chấm là 1 000 người','Phương pháp chấm điểm'],['cơ cấu ngành kinh tế của từng tỉnh bằng biểu đồ tròn nhỏ','Bản đồ – biểu đồ'],['hướng di chuyển của các cơn bão','Kí hiệu đường chuyển động']];const q=PK(Q);return{q:q[0],ans:q[1],opts:OPT(q[1],['Phương pháp kí hiệu','Kí hiệu đường chuyển động','Phương pháp chấm điểm','Bản đồ – biểu đồ'])}},s=>`Để biểu hiện <b>${s.q}</b>, em chọn phương pháp nào?`,null,'Xét đối tượng là điểm, đường chuyển động, số lượng nhiều chỗ hay cơ cấu.','Đối chiếu từ khoá của đối tượng với bốn phương pháp.')},
+'DL-A-06':{name:'Đọc lược đồ để nhận xét sự phân bố',book:'Địa 12 · Nhận xét sự phân bố trên lược đồ',
+ watch:LTW(['Đối tượng','Nơi tập trung','Nơi thưa thớt','Quy luật','Giải thích'],['Xác định đối tượng địa lí lược đồ đang thể hiện.','Tìm những nơi tập trung nhiều nhất (màu đậm, kí hiệu dày).','Tìm những nơi thưa thớt hoặc gần như không có.','Rút ra quy luật chung, ví dụ theo địa hình, ven biển hay trong nội địa.','Giải thích bằng nhân tố tự nhiên và kinh tế - xã hội.']),
+ build:{kind:'order',items:['Xác định đối tượng địa lí trên lược đồ','Tìm nơi phân bố tập trung','Tìm nơi phân bố thưa thớt','Rút ra quy luật phân bố chung','Giải thích bằng các nhân tố tự nhiên và kinh tế - xã hội'],prompt:'Xếp các bước nhận xét sự phân bố trên lược đồ.'},
+ fix:{kind:'pick',lines:['Nêu nơi tập trung nhiều nhất','Chỉ liệt kê tên tỉnh, không nhận xét gì','Chỉ ra nơi thưa thớt','Rút ra quy luật phân bố chung'],bad:[1],opts:{1:['Nêu tập trung ở đâu, thưa ở đâu và vì sao','Chép lại bảng chú giải','Chỉ đọc tên lược đồ']},ans:{1:0},prompt:'Một cách làm chưa đúng yêu cầu "nhận xét". Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Nhận xét phân bố','Giải thích nguyên nhân'],take:6,items:[['Dân cư tập trung đông ở đồng bằng và ven biển',0],['Miền núi dân cư thưa thớt',0],['Các đô thị lớn tập trung ở vùng đồng bằng',0],['Do đồng bằng bằng phẳng, đất đai màu mỡ',1],['Do giao thông và điều kiện sống ở miền núi còn khó khăn',1],['Do lịch sử khai thác lãnh thổ lâu đời, nền nông nghiệp lúa nước',1]],prompt:'Câu nào là nhận xét phân bố, câu nào là giải thích nguyên nhân?'}},
+/* ---------- B. Biểu đồ ---------- */
+'DL-B-01':{name:'Chọn loại biểu đồ theo từ khoá của đề',book:'Địa 12 · Kĩ năng biểu đồ',
+ watch:[{cap:'Từ khoá "cơ cấu, tỉ trọng": biểu đồ tròn nếu có 1 đến 3 năm; biểu đồ miền nếu từ 4 năm trở lên.',v:()=>pieSVG([['Nông nghiệp',20],['Công nghiệp',40],['Dịch vụ',40]])},{cap:'Từ khoá "tốc độ tăng trưởng, phát triển": biểu đồ đường (lấy năm đầu bằng 100%).',v:()=>lineSVG([100,115,132,150],['2010','2015','2020','2025'])},{cap:'Từ khoá "giá trị, sản lượng, so sánh": biểu đồ cột.',v:()=>barSVG([40,55,70,90],['A','B','C','D'])},{cap:'Hai đại lượng khác đơn vị (như diện tích và sản lượng): biểu đồ kết hợp cột và đường.',v:()=>boxHTML([['Kết hợp','cột: sản lượng · đường: năng suất']])}],
+ build:{kind:'order',items:['Đọc kĩ đề và gạch chân từ khoá','Xác định đối tượng và số năm','Đối chiếu từ khoá với loại biểu đồ','Chọn biểu đồ và kiểm tra số liệu có vẽ được không'],prompt:'Xếp các bước chọn loại biểu đồ cho một đề bài.'},
+ fix:{kind:'pick',lines:['"Cơ cấu" trong 1 đến 3 năm: biểu đồ tròn','"Cơ cấu" qua từ 4 năm: biểu đồ miền','"Tốc độ tăng trưởng": biểu đồ tròn','"So sánh giá trị": biểu đồ cột'],bad:[2],opts:{2:['"Tốc độ tăng trưởng": biểu đồ đường','"Tốc độ tăng trưởng": biểu đồ miền','"Tốc độ tăng trưởng": biểu đồ tròn nhiều năm']},ans:{2:0},prompt:'Một cặp từ khoá – biểu đồ chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const Q=[['Thể hiện cơ cấu GDP của nước ta năm 2020','Biểu đồ tròn'],['Thể hiện sự chuyển dịch cơ cấu GDP giai đoạn 2000–2020 (5 mốc năm)','Biểu đồ miền'],['Thể hiện tốc độ tăng trưởng dân số và GDP giai đoạn 2000–2020','Biểu đồ đường'],['So sánh sản lượng lúa của các vùng năm 2020','Biểu đồ cột'],['Thể hiện diện tích và sản lượng lúa qua các năm (khác đơn vị)','Biểu đồ kết hợp (cột và đường)']];const q=PK(Q);return{q:q[0],ans:q[1],opts:OPT(q[1],Q.map(x=>x[1]))}},s=>`Đề bài: <b>${s.q}</b>. Biểu đồ nào thích hợp nhất?`,null,'Dựa vào từ khoá và số năm.','Từ khoá cơ cấu, tốc độ, giá trị, khác đơn vị chỉ ra loại biểu đồ.')},
+'DL-B-02':{name:'Vẽ biểu đồ tròn',book:'Địa 12 · Kĩ năng vẽ biểu đồ tròn',
+ watch:[{cap:'Bước 1: tính cơ cấu phần trăm của từng bộ phận, tổng phải bằng 100%.',v:()=>pieSVG([['Rừng',50],['Đất nông nghiệp',30],['Đất khác',20]])},{cap:'Bước 2: tính góc ở tâm. 1% ứng với 3,6°. Ví dụ 25% ứng với 90°.',v:()=>boxHTML([['Công thức','góc = % × 3,6°','ok'],['Ví dụ','25% → 90°']])},{cap:'Bước 3: vẽ từ tia 12 giờ, theo chiều kim đồng hồ, lần lượt theo thứ tự trong bảng số liệu.',v:()=>pieSVG([['Rừng',50],['Đất nông nghiệp',30],['Đất khác',20]],0)},{cap:'Bước 4: ghi số liệu, chú giải và tên biểu đồ.',v:()=>pieSVG([['Rừng',50],['Đất nông nghiệp',30],['Đất khác',20]])}],
+ build:{kind:'order',items:['Tính cơ cấu phần trăm từng bộ phận','Tính góc ở tâm: 1% ứng với 3,6°','Vẽ đường tròn, kẻ bán kính từ tia 12 giờ','Vẽ các hình quạt theo chiều kim đồng hồ','Ghi số liệu, chú giải và tên biểu đồ'],prompt:'Xếp các bước vẽ biểu đồ tròn.'},
+ fix:{kind:'pick',lines:['Tổng các phần bằng 100%','1% ứng với 3,6° ở tâm','Vẽ các hình quạt ngược chiều kim đồng hồ','Bắt đầu từ tia 12 giờ'],bad:[2],opts:{2:['Vẽ các hình quạt theo chiều kim đồng hồ','Vẽ các hình quạt theo thứ tự ngẫu nhiên','Vẽ các hình quạt bắt đầu từ tia 6 giờ']},ans:{2:0},prompt:'Một quy ước vẽ chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const p=PK([5,10,15,20,25,30,35,40,45,50]);return{p,ans:Math.round(p*3.6)}},prompt:s=>`Một bộ phận chiếm <b>${s.p}%</b> cơ cấu. Góc ở tâm của hình quạt đó bằng bao nhiêu <b>độ</b>?`,view:s=>pieSVG([['Bộ phận',s.p],['Còn lại',100-s.p]],0)}},
+'DL-B-03':{name:'Vẽ biểu đồ đường: tốc độ tăng trưởng',book:'Địa 12 · Kĩ năng vẽ biểu đồ đường',
+ watch:[{cap:'Chọn năm đầu làm gốc, đặt bằng 100%.',v:()=>boxHTML([['Năm gốc','2010 = 100%','ok']])},{cap:'Chỉ số mỗi năm = giá trị năm đó ÷ giá trị năm gốc × 100.',v:()=>boxHTML([['Công thức','chỉ số = giá trị ÷ gốc × 100','ok']])},{cap:'Vẽ hai trục: trục hoành là năm (khoảng cách tỉ lệ), trục tung là %.',v:()=>lineSVG([100,100,100],['2010','2015','2020'],'#8892a6')},{cap:'Chấm các điểm và nối lại, mỗi đối tượng một màu hoặc kí hiệu riêng.',v:()=>lineSVG([100,118,140],['2010','2015','2020'])}],
+ build:{kind:'order',items:['Chọn năm đầu làm gốc, bằng 100%','Tính chỉ số của các năm còn lại','Vẽ hai trục, chia khoảng cách năm đúng tỉ lệ','Chấm các điểm rồi nối bằng đường','Ghi số liệu, chú giải và tên biểu đồ'],prompt:'Xếp các bước vẽ biểu đồ đường về tốc độ tăng trưởng.'},
+ fix:{kind:'pick',lines:['Năm gốc được đặt bằng 100%','Nối các điểm bằng đường','Khoảng cách các năm trên trục hoành tuỳ ý','Mỗi đối tượng dùng một màu hoặc kí hiệu riêng'],bad:[2],opts:{2:['Khoảng cách các năm tỉ lệ với số năm','Chỉ vẽ những năm có số đẹp','Bỏ trục hoành cho gọn']},ans:{2:0},prompt:'Một cách làm chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const g=PK([100,200,400,500]),ix=PK([110,120,125,130,150,160,180]);return{g,v:g*ix/100,ans:ix}},prompt:s=>`Năm gốc có giá trị <b>${s.g}</b>, năm sau có giá trị <b>${s.v}</b>. Chỉ số của năm sau (năm gốc = 100%) là bao nhiêu <b>%</b>?`,view:s=>boxHTML([['Năm gốc',s.g],['Năm sau',s.v]])}},
+'DL-B-04':{name:'Biểu đồ cột: đơn, ghép, chồng',book:'Địa 12 · Kĩ năng vẽ biểu đồ cột',
+ watch:[{cap:'Cột đơn: một đại lượng qua nhiều năm hoặc nhiều địa điểm.',v:()=>barSVG([40,55,70,90],['2010','2015','2020','2025'])},{cap:'Cột ghép: so sánh hai hay nhiều đối tượng cùng lúc, mỗi năm hai cột đứng cạnh nhau.',v:()=>boxHTML([['Cột ghép','thành thị và nông thôn qua các năm']])},{cap:'Cột chồng: thể hiện tổng và các thành phần trong từng năm.',v:()=>boxHTML([['Cột chồng','xuất khẩu và thành phần trong từng năm']])}],
+ build:{kind:'order',items:['Xác định số đối tượng và đơn vị','Chọn kiểu cột đơn, ghép hay chồng','Vẽ trục và chia vạch đều theo đơn vị','Vẽ các cột có bề rộng bằng nhau, cách đều','Ghi số liệu, chú giải và tên biểu đồ'],prompt:'Xếp các bước vẽ biểu đồ cột.'},
+ fix:{kind:'pick',lines:['Một đại lượng qua nhiều năm: cột đơn','Hai đối tượng để so sánh qua nhiều năm: cột ghép','Tổng và các thành phần từng năm: cột chồng','Các cột có bề rộng khác nhau cho đẹp'],bad:[3],opts:{3:['Các cột có bề rộng bằng nhau','Cột càng cao càng rộng','Chỉ vẽ các cột có giá trị lớn']},ans:{3:0},prompt:'Một quy ước vẽ cột chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const Q=[['Sản lượng điện của nước ta qua các năm','Cột đơn'],['So sánh số dân thành thị và nông thôn qua các năm','Cột ghép'],['Giá trị xuất khẩu và các thành phần (công nghiệp, nông sản) trong từng năm','Cột chồng']];const q=PK(Q);return{q:q[0],ans:q[1],opts:OPT(q[1],['Cột đơn','Cột ghép','Cột chồng','Biểu đồ tròn'])}},s=>`<b>${s.q}</b>. Dùng loại biểu đồ cột nào?`,null,'Một đại lượng là cột đơn; so sánh nhiều đối tượng là cột ghép; tổng và thành phần là cột chồng.','Xem đề có mấy đối tượng và có tổng - thành phần không.')},
+'DL-B-05':{name:'Biểu đồ miền: cơ cấu qua nhiều năm',book:'Địa 12 · Kĩ năng vẽ biểu đồ miền',
+ watch:[{cap:'Dùng khi cần thể hiện chuyển dịch cơ cấu qua từ 4 năm trở lên.',v:()=>areaSVG([[30,25,20,15],[35,35,38,40],[35,40,42,45]],['2000','2005','2010','2015'])},{cap:'Khung là hình chữ nhật: trục tung 100%, trục hoành là các năm, khoảng cách tỉ lệ với số năm.',v:()=>boxHTML([['Trục tung','0 đến 100%'],['Trục hoành','năm, chia đúng tỉ lệ']])},{cap:'Vẽ lần lượt từng miền từ dưới lên, theo thứ tự trong đề. Mỗi miền tô một màu.',v:()=>areaSVG([[30,25,20,15],[35,35,38,40],[35,40,42,45]],['2000','2005','2010','2015'])}],
+ build:{kind:'order',items:['Tính cơ cấu phần trăm mỗi thành phần ở từng năm','Vẽ khung hình chữ nhật, trục tung 0 đến 100%','Chia khoảng cách các năm tỉ lệ với số năm','Vẽ lần lượt từng miền từ dưới lên theo thứ tự trong đề','Tô màu, ghi chú giải và tên biểu đồ'],prompt:'Xếp các bước vẽ biểu đồ miền.'},
+ fix:{kind:'pick',lines:['Khung biểu đồ miền là hình chữ nhật','Trục tung biểu thị 100%','Các miền vẽ chồng lên nhau từ dưới lên','Biểu đồ miền dùng cho một năm duy nhất'],bad:[3],opts:{3:['Biểu đồ miền dùng khi có từ 4 năm trở lên','Biểu đồ miền chỉ dùng cho một đối tượng','Biểu đồ miền chỉ dùng để vẽ tốc độ tăng trưởng']},ans:{3:0},prompt:'Một câu nói sai về biểu đồ miền. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Biểu đồ tròn','Biểu đồ miền','Biểu đồ đường'],take:6,items:[['Cơ cấu GDP năm 2020',0],['Cơ cấu dân số năm 2000 và năm 2020',0],['Chuyển dịch cơ cấu GDP các năm 2000, 2005, 2010, 2015, 2020',1],['Chuyển dịch cơ cấu lao động qua 5 mốc năm',1],['Tốc độ tăng trưởng GDP và dân số giai đoạn 2000–2020',2],['Tốc độ tăng trưởng xuất khẩu so với năm 2010',2]],prompt:'Mỗi yêu cầu của đề dùng loại biểu đồ nào?'}},
+'DL-B-06':{name:'Đọc biểu đồ và nêu xu hướng',book:'Địa 12 · Kĩ năng nhận xét biểu đồ',
+ watch:[{cap:'Đọc tên biểu đồ, đơn vị, các mốc năm.',v:()=>lineSVG([60,75,95,120],['2010','2015','2020','2025'],COL[0])},{cap:'Nêu xu hướng chung: tăng, giảm, hay biến động.',v:()=>boxHTML([['Xu hướng','tăng liên tục','ok']])},{cap:'Dẫn số liệu đầu kì và cuối kì để chứng minh.',v:()=>boxHTML([['Dẫn chứng','từ 60 lên 120, gấp 2 lần','ok']])},{cap:'Chỉ ra giai đoạn tăng nhanh nhất hoặc đối tượng chiếm lớn nhất.',v:()=>boxHTML([['Nổi bật','2020–2025 tăng nhanh nhất']])}],
+ build:{kind:'order',items:['Đọc tên biểu đồ, đơn vị và các mốc năm','Nêu xu hướng chung','Dẫn số liệu đầu kì và cuối kì','Chỉ ra giai đoạn hoặc đối tượng nổi bật','Rút ra kết luận ngắn'],prompt:'Xếp các bước nhận xét một biểu đồ.'},
+ fix:{kind:'pick',lines:['Đọc đơn vị trước khi đọc số liệu','Nêu xu hướng chung','Chỉ chép lại tên các năm','Dẫn số liệu chứng minh'],bad:[2],opts:{2:['Dẫn số liệu đầu kì và cuối kì','Chép lại toàn bộ số liệu','Chỉ nhìn màu của biểu đồ']},ans:{2:0},prompt:'Một việc làm chưa đúng khi nhận xét biểu đồ. Chạm và sửa.'},
+ chal:LTC(()=>{const pat=PK(['up','down','updown','downup']);const a=R(40,60),b=R(80,100);const up=[a,a+R(10,15),a+R(25,35),b+R(20,40)];let v;if(pat==='up')v=up;else if(pat==='down')v=up.slice().reverse();else if(pat==='updown')v=[a,b,b+R(15,30),a+R(5,10)];else v=[b,a,a+R(1,5)+0,b+R(15,30)].map((x,i)=>i===2?Math.max(a-5,Math.min(x,b-5)):x);const ans={up:'Tăng liên tục',down:'Giảm liên tục',updown:'Tăng rồi giảm',downup:'Giảm rồi tăng'}[pat];return{v,ans,opts:shuf(['Tăng liên tục','Giảm liên tục','Tăng rồi giảm','Giảm rồi tăng'])}},()=>'Xu hướng chung của dãy số liệu là gì?',s=>arrHTML(s.v.map(String),[],{}),'Xem số liệu đầu, giữa và cuối.','So sánh từng cặp số liệu liền kề.')},
+/* ---------- C. Xử lí số liệu ---------- */
+'DL-C-01':{name:'Tính mật độ dân số',book:'Địa 10, 12 · Dân cư',
+ watch:[{cap:'Mật độ dân số cho biết trung bình mỗi km² có bao nhiêu người.',v:()=>frm('mật độ = số dân ÷ diện tích')},{cap:'Ví dụ: 2 400 000 người sống trên 1 200 km².',v:()=>boxHTML([['Số dân','2 400 000 người'],['Diện tích','1 200 km²']])},{cap:'Mật độ = 2 400 000 ÷ 1 200 = 2 000 người/km².',v:()=>boxHTML([['Kết quả','2 000 người/km²','ok']])}],
+ build:{kind:'order',items:['Đọc đề, ghi số dân và diện tích','Đổi về cùng đơn vị (người và km²)','Lấy số dân chia cho diện tích','Ghi kết quả kèm đơn vị người/km²','Làm tròn nếu đề yêu cầu'],prompt:'Xếp các bước tính mật độ dân số.'},
+ fix:{kind:'pick',lines:['Mật độ dân số = số dân ÷ diện tích','Đơn vị là người/km²','Số dân tính bằng triệu người, diện tích nghìn km² thì chia luôn, không cần đổi','Kết quả cho biết dân cư đông hay thưa'],bad:[2],opts:{2:['Triệu người ÷ nghìn km², rồi nhân 1 000 để ra người/km²','Cộng số dân với diện tích','Nhân số dân với diện tích']},ans:{2:0},prompt:'Một bước đổi đơn vị chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const a=PK([5,10,20,25,40]),d=PK([50,100,150,200,250,300,400,500]);return{a,d,pop:d*a/1000,ans:d}},prompt:s=>`Một vùng có dân số <b>${vn(s.pop)} triệu người</b>, diện tích <b>${s.a} nghìn km²</b>. Mật độ dân số là bao nhiêu <b>người/km²</b>?`,view:s=>boxHTML([['Dân số',vn(s.pop)+' triệu người'],['Diện tích',s.a+' nghìn km²']])}},
+'DL-C-02':{name:'Tính cơ cấu phần trăm',book:'Địa 12 · Xử lí số liệu',
+ watch:[{cap:'Tỉ trọng (%) = giá trị bộ phận ÷ tổng × 100.',v:()=>frm('% = bộ phận ÷ tổng × 100')},{cap:'Ví dụ: tổng 400, bộ phận A là 100.',v:()=>boxHTML([['Tổng',400],['Bộ phận A',100]])},{cap:'100 ÷ 400 × 100 = 25%. Cộng các phần phải được 100%.',v:()=>pieSVG([['A',25],['Các phần khác',75]],0)}],
+ build:{kind:'order',items:['Tính tổng các bộ phận','Lấy từng bộ phận chia cho tổng','Nhân với 100','Kiểm tra tổng các phần bằng 100%','Làm tròn đến một chữ số thập phân'],prompt:'Xếp các bước tính cơ cấu phần trăm.'},
+ fix:{kind:'pick',lines:['Tổng các phần phải bằng 100%','% = bộ phận ÷ tổng × 100','Tổng lấy bằng bộ phận lớn nhất','Có thể làm tròn đến một chữ số thập phân'],bad:[2],opts:{2:['Tổng là cộng tất cả các bộ phận','Tổng là hiệu của hai bộ phận lớn nhất','Tổng bằng bộ phận nhỏ nhất']},ans:{2:0},prompt:'Một câu nói sai về cách tính. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const t=PK([200,400,500,800,1000]),p=PK([5,10,15,20,25,30,35,40,45,50,60]);return{t,p,part:t*p/100,ans:p}},prompt:s=>`Tổng giá trị là <b>${s.t}</b>, bộ phận A có giá trị <b>${s.part}</b>. Tỉ trọng của A là bao nhiêu <b>%</b>?`,view:s=>boxHTML([['Tổng',s.t],['Bộ phận A',s.part]])}},
+'DL-C-03':{name:'Tính tốc độ tăng trưởng',book:'Địa 12 · Xử lí số liệu',
+ watch:[{cap:'Tốc độ tăng trưởng (%) = (giá trị năm sau − giá trị năm trước) ÷ giá trị năm trước × 100.',v:()=>frm('(sau − trước) ÷ trước × 100')},{cap:'Ví dụ: năm trước 200, năm sau 250.',v:()=>boxHTML([['Năm trước',200],['Năm sau',250]])},{cap:'(250 − 200) ÷ 200 × 100 = 25%. Em phân biệt với chỉ số năm gốc = 100%: lúc đó 250 ÷ 200 × 100 = 125%.',v:()=>boxHTML([['Tăng','25%','ok'],['Chỉ số','125%']])}],
+ build:{kind:'order',items:['Xác định giá trị năm trước và năm sau','Lấy năm sau trừ năm trước','Chia cho giá trị năm trước','Nhân với 100','Ghi kết quả kèm dấu % và nói tăng hay giảm'],prompt:'Xếp các bước tính tốc độ tăng trưởng giữa hai năm.'},
+ fix:{kind:'pick',lines:['Tốc độ tăng trưởng lấy hiệu hai năm','Chia cho giá trị năm trước','Chia cho giá trị năm sau','Nhân với 100 để ra phần trăm'],bad:[2],opts:{2:['Chia cho giá trị năm trước (năm gốc)','Chia cho tổng hai năm','Chia cho 2']},ans:{2:0},prompt:'Một bước tính chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const b=PK([200,400,500,800,1000]),r=PK([10,20,25,30,50]);return{b,r,a:b*(100+r)/100,ans:r}},prompt:s=>`Năm trước là <b>${s.b}</b>, năm sau là <b>${s.a}</b>. Tốc độ tăng trưởng là bao nhiêu <b>%</b>?`,view:s=>boxHTML([['Năm trước',s.b],['Năm sau',s.a]])}},
+'DL-C-04':{name:'Tính gia tăng dân số tự nhiên',book:'Địa 10, 12 · Dân số',
+ watch:[{cap:'Tỉ suất gia tăng dân số tự nhiên = tỉ suất sinh − tỉ suất tử (cùng đơn vị ‰).',v:()=>frm('gia tăng tự nhiên = sinh − tử (‰)')},{cap:'Ví dụ: tỉ suất sinh 18‰, tỉ suất tử 6‰.',v:()=>boxHTML([['Sinh','18 ‰'],['Tử','6 ‰']])},{cap:'18 − 6 = 12‰. Muốn đổi sang % thì chia cho 10: 12‰ = 1,2%.',v:()=>boxHTML([['Gia tăng tự nhiên','12 ‰ = 1,2%','ok']])}],
+ build:{kind:'order',items:['Đọc tỉ suất sinh và tỉ suất tử','Kiểm tra cùng đơn vị ‰','Lấy tỉ suất sinh trừ tỉ suất tử','Nếu đề hỏi phần trăm thì chia cho 10','Ghi kết quả kèm đơn vị'],prompt:'Xếp các bước tính tỉ suất gia tăng dân số tự nhiên.'},
+ fix:{kind:'pick',lines:['Gia tăng tự nhiên = sinh − tử','Sinh và tử cùng đơn vị ‰','12‰ đổi ra % là 12%','Muốn đổi ‰ sang % thì chia cho 10'],bad:[2],opts:{2:['12‰ đổi ra % là 1,2%','12‰ đổi ra % là 120%','12‰ đổi ra % là 0,12%']},ans:{2:0},prompt:'Một phép đổi đơn vị chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const b=R(14,30),d=R(4,9);return{b,d,ans:b-d}},prompt:s=>`Tỉ suất sinh <b>${s.b}‰</b>, tỉ suất tử <b>${s.d}‰</b>. Tỉ suất gia tăng dân số tự nhiên là bao nhiêu <b>‰</b>?`,view:s=>boxHTML([['Sinh',s.b+' ‰'],['Tử',s.d+' ‰']])}},
+'DL-C-05':{name:'Cán cân xuất nhập khẩu',book:'Địa 12 · Thương mại',
+ watch:[{cap:'Cán cân thương mại = giá trị xuất khẩu − giá trị nhập khẩu.',v:()=>frm('cán cân = xuất khẩu − nhập khẩu')},{cap:'Kết quả dương: xuất siêu (xuất nhiều hơn nhập).',v:()=>boxHTML([['Xuất 300','Nhập 280'],['Cán cân','+20 → xuất siêu','ok']])},{cap:'Kết quả âm: nhập siêu (nhập nhiều hơn xuất).',v:()=>boxHTML([['Xuất 250','Nhập 270'],['Cán cân','−20 → nhập siêu','bad']])}],
+ build:{kind:'order',items:['Xác định giá trị xuất khẩu','Xác định giá trị nhập khẩu','Lấy xuất khẩu trừ nhập khẩu','Dựa vào dấu để kết luận xuất siêu hay nhập siêu','Ghi đơn vị, ví dụ tỉ USD'],prompt:'Xếp các bước tính và kết luận cán cân thương mại.'},
+ fix:{kind:'pick',lines:['Cán cân = xuất khẩu − nhập khẩu','Cán cân dương là xuất siêu','Cán cân âm là nhập siêu','Xuất khẩu nhỏ hơn nhập khẩu là xuất siêu'],bad:[3],opts:{3:['Xuất khẩu nhỏ hơn nhập khẩu là nhập siêu','Xuất khẩu bằng nhập khẩu là xuất siêu','Nhập khẩu nhỏ hơn xuất khẩu là nhập siêu']},ans:{3:0},prompt:'Một kết luận sai về xuất siêu, nhập siêu. Chạm và sửa.'},
+ chal:LTC(()=>{let x=R(20,90)*5,n=R(20,90)*5;while(x===n)n=R(20,90)*5;return{x,n,ans:x>n?'Xuất siêu':'Nhập siêu',opts:['Xuất siêu','Nhập siêu']}},s=>`Xuất khẩu <b>${s.x}</b> tỉ USD, nhập khẩu <b>${s.n}</b> tỉ USD. Đây là xuất siêu hay nhập siêu?`,s=>boxHTML([['Xuất khẩu',s.x+' tỉ USD'],['Nhập khẩu',s.n+' tỉ USD']]),s=>`Cán cân = ${s.x} − ${s.n} = ${s.x-s.n} tỉ USD.`,'Lấy xuất khẩu trừ nhập khẩu rồi xét dấu.')},
+'DL-C-06':{name:'Tính năng suất cây trồng',book:'Địa 12 · Nông nghiệp',
+ watch:[{cap:'Năng suất = sản lượng ÷ diện tích. Đổi đơn vị cho đúng: 1 tấn = 10 tạ.',v:()=>frm('năng suất = sản lượng ÷ diện tích')},{cap:'Ví dụ: sản lượng 5 000 nghìn tấn, diện tích 1 000 nghìn ha.',v:()=>boxHTML([['Sản lượng','5 000 nghìn tấn'],['Diện tích','1 000 nghìn ha']])},{cap:'5 000 ÷ 1 000 = 5 tấn/ha = 50 tạ/ha.',v:()=>boxHTML([['Năng suất','50 tạ/ha','ok']])}],
+ build:{kind:'order',items:['Xác định sản lượng và diện tích','Chia sản lượng cho diện tích','Đổi đơn vị sang tạ/ha (1 tấn = 10 tạ)','Ghi kết quả kèm đơn vị'],prompt:'Xếp các bước tính năng suất.'},
+ fix:{kind:'pick',lines:['Năng suất = sản lượng ÷ diện tích','1 tấn bằng 10 tạ','Năng suất = diện tích ÷ sản lượng','Nghìn tấn chia nghìn ha ra tấn/ha'],bad:[2],opts:{2:['Năng suất = sản lượng ÷ diện tích','Năng suất = sản lượng × diện tích','Năng suất = sản lượng + diện tích']},ans:{2:0},prompt:'Một công thức sai. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const a=PK([100,200,500,1000]),y=PK([40,45,50,55,60,65]);return{a,y,s:y*a/10,ans:y}},prompt:s=>`Diện tích <b>${fmt(s.a)} nghìn ha</b>, sản lượng <b>${fmt(s.s)} nghìn tấn</b>. Năng suất là bao nhiêu <b>tạ/ha</b>?`,view:s=>boxHTML([['Diện tích',fmt(s.a)+' nghìn ha'],['Sản lượng',fmt(s.s)+' nghìn tấn']])}},
+/* ---------- D. Nhận xét bảng số liệu và giải thích ---------- */
+'DL-D-01':{name:'Quy trình nhận xét bảng số liệu',book:'Địa 12 · Kĩ năng nhận xét bảng số liệu',
+ watch:LTW(['Đọc đề','Xu hướng','Dẫn chứng','So sánh','Kết luận'],['Đọc tên bảng, đơn vị và các mốc năm.','Nêu xu hướng chung: tăng, giảm hay biến động.','Dẫn số liệu tiêu biểu: lớn nhất, nhỏ nhất, tăng hoặc giảm bao nhiêu.','So sánh các đối tượng hoặc các giai đoạn với nhau.','Rút ra kết luận hoặc giải thích ngắn gọn.'],[tbl(['Năm','2010','2015','2020'],[['Số khách (triệu)','5','8','13']]),'','','','']),
+ build:{kind:'order',items:['Đọc tên bảng, đơn vị và các mốc năm','Nêu xu hướng chung','Dẫn số liệu tiêu biểu để chứng minh','So sánh các đối tượng hoặc giai đoạn','Rút ra kết luận hoặc giải thích ngắn gọn'],prompt:'Xếp các bước nhận xét một bảng số liệu.'},
+ fix:{kind:'pick',lines:['Nêu xu hướng chung trước','Chép lại toàn bộ số liệu trong bảng','Dẫn số liệu để chứng minh','Có đơn vị đi kèm số liệu'],bad:[1],opts:{1:['Chọn số liệu tiêu biểu để dẫn chứng','Bỏ qua số liệu, chỉ nói chung chung','Chép số liệu nhưng bỏ đơn vị']},ans:{1:0},prompt:'Một cách làm chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const x=PK([2,3,4,5,10]),k=PK([2,3,4]),z=x*k;const mid=Math.round((x+z)/2);const ans=`Tăng liên tục, năm 2020 gấp ${k} lần năm 2010`;const wr=[`Giảm liên tục, năm 2020 bằng 1/${k} năm 2010`,`Tăng liên tục, năm 2020 gấp ${k+1} lần năm 2010`,`Tăng rồi giảm, năm 2020 gấp ${k} lần năm 2010`];return{x,mid,z,ans,opts:OPT(ans,wr)}},()=>'Câu nhận xét nào đúng nhất với bảng số liệu?',s=>tbl(['Năm','2010','2015','2020'],[['Giá trị (nghìn tỉ đồng)',s.x,s.mid,s.z].map(String)]),'Nhận xét cần có xu hướng và số liệu dẫn chứng.','Tính 2020 chia cho 2010 để biết gấp mấy lần.')},
+'DL-D-02':{name:'Phân biệt nhận xét và giải thích',book:'Địa 12 · Nhận xét và giải thích',
+ watch:[{cap:'Nhận xét trả lời câu hỏi "như thế nào": nói về xu hướng và số liệu.',v:()=>boxHTML([['Nhận xét','Tỉ trọng nông nghiệp giảm từ 25% xuống 12%','ok']])},{cap:'Giải thích trả lời câu hỏi "vì sao": nêu nhân tố, nguyên nhân.',v:()=>boxHTML([['Giải thích','Do quá trình công nghiệp hoá, hiện đại hoá','ok']])},{cap:'Bài làm tốt nêu nhận xét trước rồi giải thích sau, nối bằng các từ "do", "nhờ", "vì".',v:()=>boxHTML([['Thứ tự','nhận xét → giải thích']])}],
+ build:{kind:'order',items:['Mô tả xu hướng bằng số liệu (như thế nào)','Chỉ ra giai đoạn hoặc đối tượng nổi bật','Nêu nhân tố tự nhiên ảnh hưởng (vì sao)','Nêu nhân tố kinh tế - xã hội ảnh hưởng','Kết luận ngắn'],prompt:'Xếp các phần của một bài nhận xét kèm giải thích.'},
+ fix:{kind:'pick',lines:['"Tăng từ 10 lên 15 triệu lượt" là nhận xét','"Do chính sách mở cửa" là giải thích','"Tăng liên tục" là giải thích','"Nhiều khu công nghiệp mới" là nguyên nhân'],bad:[2],opts:{2:['"Tăng liên tục" là nhận xét','"Tăng liên tục" là chú giải','"Tăng liên tục" là nguyên nhân']},ans:{2:0},prompt:'Một câu bị xếp nhầm loại. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Nhận xét','Giải thích'],take:6,items:[['Tỉ trọng dịch vụ tăng từ 40% lên 55%',0],['Sản lượng thuỷ sản tăng liên tục qua các năm',0],['Vùng A có giá trị cao nhất, vùng B thấp nhất',0],['Do nhu cầu thị trường tăng và chính sách khuyến khích',1],['Nhờ điều kiện tự nhiên thuận lợi và nguồn lao động dồi dào',1],['Vì đô thị hoá diễn ra nhanh, thu nhập người dân tăng',1]],prompt:'Câu nào là nhận xét số liệu, câu nào là giải thích?'}},
+'DL-D-03':{name:'Dùng từ chỉ xu hướng',book:'Địa 12 · Ngôn ngữ nhận xét',
+ watch:[{cap:'Xu hướng tăng: gia tăng, tăng nhanh, đi lên, nâng cao.',v:()=>boxHTML([['Tăng','gia tăng · tăng nhanh · đi lên','ok']])},{cap:'Xu hướng giảm: sụt giảm, thu hẹp, đi xuống, hạ thấp.',v:()=>boxHTML([['Giảm','sụt giảm · thu hẹp · đi xuống','bad']])},{cap:'Không đều: dao động, biến động; hoặc giữ nguyên: ổn định, không đổi.',v:()=>boxHTML([['Khác','dao động · ổn định · không đổi']])}],
+ build:{kind:'order',items:['Xem chiều biến đổi của số liệu theo thời gian','Chọn từ chỉ xu hướng chung','Thêm mức độ: nhanh, chậm, mạnh, nhẹ','Dẫn số liệu đầu kì và cuối kì','Nhận xét giai đoạn có ngoại lệ'],prompt:'Xếp các bước chọn từ ngữ nhận xét xu hướng.'},
+ fix:{kind:'pick',lines:['Số liệu tăng dần: dùng "gia tăng"','Số liệu giảm dần: dùng "sụt giảm"','Số liệu lên xuống: dùng "tăng liên tục"','Số liệu giữ nguyên: dùng "ổn định"'],bad:[2],opts:{2:['Số liệu lên xuống: dùng "biến động"','Số liệu lên xuống: dùng "giảm liên tục"','Số liệu lên xuống: dùng "tăng nhanh"']},ans:{2:0},prompt:'Một từ chỉ xu hướng dùng chưa đúng. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Tăng','Giảm','Biến động hoặc ổn định'],take:6,items:[['gia tăng',0],['tăng nhanh',0],['đi lên',0],['sụt giảm',1],['thu hẹp',1],['đi xuống',1],['dao động',2],['ổn định',2],['không đổi',2]],prompt:'Mỗi từ chỉ xu hướng nào?'}},
+'DL-D-04':{name:'Tính gấp mấy lần, tăng thêm bao nhiêu',book:'Địa 12 · Dẫn chứng số liệu',
+ watch:[{cap:'"Gấp mấy lần": lấy giá trị lớn chia giá trị nhỏ.',v:()=>boxHTML([['300 và 100','300 ÷ 100 = gấp 3 lần','ok']])},{cap:'"Tăng thêm bao nhiêu": lấy giá trị sau trừ giá trị trước.',v:()=>boxHTML([['300 và 100','300 − 100 = tăng 200','ok']])},{cap:'Luôn ghi đơn vị: lần, nghìn tấn, triệu người, %.',v:()=>boxHTML([['Ví dụ','gấp 3 lần · tăng 200 nghìn tấn']])}],
+ build:{kind:'order',items:['Xác định hai giá trị cần so sánh','Đọc kĩ đề hỏi "gấp mấy lần" hay "tăng bao nhiêu"','Chia nếu hỏi gấp mấy lần, trừ nếu hỏi tăng bao nhiêu','Ghi kèm đơn vị'],prompt:'Xếp các bước tính số liệu dẫn chứng.'},
+ fix:{kind:'pick',lines:['"Gấp mấy lần": chia hai giá trị','"Tăng thêm bao nhiêu": lấy hiệu','"Gấp mấy lần": lấy hiệu hai giá trị','Ghi đúng đơn vị'],bad:[2],opts:{2:['"Gấp mấy lần": lấy giá trị lớn chia giá trị nhỏ','"Gấp mấy lần": cộng hai giá trị','"Gấp mấy lần": nhân hai giá trị']},ans:{2:0},prompt:'Một cách tính chưa đúng. Chạm và sửa.'},
+ chal:{kind:'input',make:()=>{const s=PK([20,50,120,250,400]),m=PK([2,3,4,5]);return{s,m,b:s*m,ans:m}},prompt:s=>`Năm 2020 sản lượng là <b>${fmt(s.b)}</b> nghìn tấn, năm 2010 là <b>${fmt(s.s)}</b> nghìn tấn. Năm 2020 gấp mấy <b>lần</b> năm 2010?`,view:s=>boxHTML([['Năm 2010',fmt(s.s)],['Năm 2020',fmt(s.b)]])}},
+'DL-D-05':{name:'Giải thích bằng nhân tố tự nhiên và kinh tế - xã hội',book:'Địa 12 · Giải thích hiện tượng địa lí',
+ watch:[{cap:'Giải thích là chỉ ra các nhân tố đã tạo ra hiện tượng. Ví dụ: vì sao Đồng bằng sông Cửu Long sản xuất nhiều lúa gạo?',v:()=>boxHTML([['Hiện tượng','Đồng bằng sông Cửu Long sản xuất nhiều lúa gạo']])},{cap:'Nhân tố tự nhiên: đất phù sa màu mỡ, khí hậu nóng ẩm, nguồn nước dồi dào.',v:()=>boxHTML([['Tự nhiên','đất · khí hậu · nước','ok']])},{cap:'Nhân tố kinh tế - xã hội: lao động có kinh nghiệm, thị trường, chính sách, cơ sở chế biến.',v:()=>boxHTML([['Kinh tế - xã hội','lao động · thị trường · chính sách','ok']])}],
+ build:{kind:'order',items:['Xác định hiện tượng cần giải thích','Nêu điều kiện tự nhiên: đất, khí hậu, nước, địa hình','Nêu điều kiện kinh tế - xã hội: lao động, thị trường, chính sách','Nối nhân tố với hiện tượng bằng "do", "nhờ", "vì"','Kết luận ngắn'],prompt:'Xếp các bước giải thích một hiện tượng địa lí.'},
+ fix:{kind:'pick',lines:['Giải thích cần có quan hệ nhân – quả','Nêu cả nhân tố tự nhiên và kinh tế - xã hội','Chỉ nêu một nhân tố rồi dừng','Dùng "do", "nhờ", "vì" để nối ý'],bad:[2],opts:{2:['Nêu đủ các nhân tố quan trọng','Chỉ chép lại số liệu','Chỉ nêu hậu quả']},ans:{2:0},prompt:'Một cách giải thích chưa đủ ý. Chạm và sửa.'},
+ chal:{kind:'bucket',groups:['Nhân tố tự nhiên','Nhân tố kinh tế - xã hội'],take:6,items:[['Đất phù sa màu mỡ',0],['Khí hậu cận xích đạo, nhiệt độ cao quanh năm',0],['Nguồn nước dồi dào từ sông Mê Công',0],['Nông dân giàu kinh nghiệm trồng lúa',1],['Cơ sở chế biến và hệ thống thuỷ lợi',1],['Thị trường xuất khẩu rộng lớn',1],['Chính sách khuyến khích sản xuất',1]],prompt:'Các điều kiện giúp Đồng bằng sông Cửu Long trồng nhiều lúa thuộc nhóm nào?'}},
+'DL-D-06':{name:'Hiểu đúng câu lệnh trong đề thi',book:'Địa 12 · Kĩ năng làm bài thi',
+ watch:[{cap:'"Nhận xét": nêu xu hướng và dẫn số liệu.',v:()=>boxHTML([['Nhận xét','xu hướng + số liệu']])},{cap:'"Giải thích": nêu nguyên nhân, nhân tố.',v:()=>boxHTML([['Giải thích','nguyên nhân + nhân tố']])},{cap:'"So sánh": chỉ ra điểm giống và khác. "Phân tích": làm rõ các mặt, mối quan hệ và nguyên nhân.',v:()=>boxHTML([['So sánh','giống + khác'],['Phân tích','các mặt + quan hệ']])}],
+ build:{kind:'order',items:['Đọc câu lệnh của đề','Nhận ra từ lệnh: nhận xét, giải thích, so sánh, phân tích','Chọn cách làm tương ứng','Trả lời đúng trọng tâm, không lan man','Soát lại xem đã đủ ý chưa'],prompt:'Xếp các bước đọc và xử lí câu lệnh của đề.'},
+ fix:{kind:'pick',lines:['"Nhận xét": nêu xu hướng và số liệu','"Giải thích": nêu nguyên nhân','"So sánh": chỉ ra giống và khác','"Phân tích": chỉ chép lại số liệu'],bad:[3],opts:{3:['"Phân tích": làm rõ các mặt, mối quan hệ và nguyên nhân','"Phân tích": vẽ biểu đồ','"Phân tích": đọc tên bảng']},ans:{3:0},prompt:'Một cách hiểu câu lệnh chưa đúng. Chạm và sửa.'},
+ chal:LTC(()=>{const Q=[['Nhận xét','Nêu xu hướng và dẫn số liệu'],['Giải thích','Nêu nguyên nhân, nhân tố'],['So sánh','Chỉ ra điểm giống và khác'],['Chứng minh','Dùng số liệu, sự kiện để làm rõ luận điểm']];const q=PK(Q);return{q:q[0],ans:q[1],opts:OPT(q[1],Q.map(x=>x[1]))}},s=>`Đề bài yêu cầu "<b>${s.q}</b>". Em cần làm gì?`,null,'Mỗi từ lệnh có một cách làm riêng.','Nhớ: nhận xét là mô tả, giải thích là nêu nguyên nhân.')}
+};
+/* ---------- căn phòng minh hoạ: mỗi nhóm một góc ---------- */
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+const desk=(c,x,fy,S,w)=>{c.fillStyle='#a77b52';c.fillRect(x-w/2,fy-46*S,w,8*S);c.fillStyle='#8a6340';c.fillRect(x-w/2+6,fy-38*S,6*S,38*S);c.fillRect(x+w/2-6-6*S,fy-38*S,6*S,38*S)};
+const board=(c,x,y,w,h)=>{c.fillStyle='#fff';rr(c,x-w/2,y-h,w,h,6);c.fill();c.strokeStyle='#8a6a4a';c.lineWidth=4;c.stroke()};
+const DOd={
+ A:[(c,x,fy,S)=>{desk(c,x,fy,S,130*S);c.fillStyle='#f7f1e1';c.fillRect(x-42*S,fy-62*S,40*S,16*S);c.fillRect(x+2*S,fy-62*S,40*S,16*S);c.fillStyle='#7bc47f';c.fillRect(x-36*S,fy-59*S,12*S,8*S);c.fillStyle='#7bb6ff';c.fillRect(x+8*S,fy-59*S,18*S,8*S);c.fillStyle='#d9b26f';c.fillRect(x+28*S,fy-59*S,8*S,8*S);c.fillStyle='#8a6340';c.fillRect(x-2*S,fy-62*S,4*S,16*S)},
+  (c,x,fy,S,t)=>{c.fillStyle='#5a6378';c.fillRect(x-3*S,fy-30*S,6*S,30*S);c.fillRect(x-18*S,fy-4*S,36*S,4*S);const r=30*S,cy=fy-62*S;c.fillStyle='#4aa3ff';c.beginPath();c.arc(x,cy,r,0,7);c.fill();c.fillStyle='#6ccf7a';[[-10,-8,9],[8,6,10],[-4,16,6]].forEach(([a,b,k])=>{c.beginPath();c.ellipse(x+a*S+Math.sin(t)*3*S,cy+b*S,k*S,k*.7*S,0,0,7);c.fill()});c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.ellipse(x,cy,r*.45,r,0,0,7);c.stroke();c.beginPath();c.moveTo(x-r,cy);c.lineTo(x+r,cy);c.stroke()},
+  (c,x,fy,S,t)=>{const cy=fy-100*S,r=26*S;c.fillStyle='#fff';c.strokeStyle='#8a6340';c.lineWidth=4;c.beginPath();c.arc(x,cy,r,0,7);c.fill();c.stroke();c.save();c.translate(x,cy);c.rotate(Math.sin(t*.8)*.5);c.fillStyle='#d2433f';c.beginPath();c.moveTo(0,-r*.8);c.lineTo(5*S,0);c.lineTo(-5*S,0);c.fill();c.fillStyle='#2f6fe0';c.beginPath();c.moveTo(0,r*.8);c.lineTo(5*S,0);c.lineTo(-5*S,0);c.fill();c.restore();c.fillStyle='#2a2f45';c.font=`800 ${9*S}px system-ui`;c.textAlign='center';c.fillText('B',x,cy-r-3*S)},
+  (c,x,fy,S)=>{board(c,x,fy-60*S,86*S,70*S);c.fillStyle='#bfe4f7';c.fillRect(x-38*S,fy-120*S,76*S,58*S);c.fillStyle='#8fd19a';c.beginPath();c.moveTo(x-28*S,fy-70*S);c.lineTo(x-10*S,fy-108*S);c.lineTo(x+6*S,fy-86*S);c.lineTo(x+30*S,fy-98*S);c.lineTo(x+30*S,fy-70*S);c.fill();c.strokeStyle='#d2433f';c.lineWidth=2;c.beginPath();c.moveTo(x-30*S,fy-100*S);c.lineTo(x+26*S,fy-76*S);c.stroke()},
+  (c,x,fy,S)=>{desk(c,x,fy,S,90*S);c.strokeStyle='#8a6340';c.lineWidth=4*S;c.beginPath();c.arc(x,fy-66*S,14*S,0,7);c.stroke();c.fillStyle='rgba(190,230,255,.6)';c.beginPath();c.arc(x,fy-66*S,12*S,0,7);c.fill();c.beginPath();c.moveTo(x+10*S,fy-56*S);c.lineTo(x+26*S,fy-44*S);c.lineWidth=5*S;c.stroke()}],
+ B:[(c,x,fy,S)=>{board(c,x,fy-50*S,90*S,80*S);[[12,22],[26,40],[40,55],[54,32]].forEach(([a,h],i)=>{c.fillStyle=['#2f6fe0','#f59e0b','#139a5c','#d2433f'][i];c.fillRect(x-40*S+a*S,fy-62*S-h*S*.7,10*S,h*S*.7)});c.fillStyle='#8a6a4a';c.fillRect(x-4*S,fy-50*S,8*S,50*S)},
+  (c,x,fy,S)=>{board(c,x,fy-50*S,90*S,80*S);let a=-Math.PI/2;[[.4,'#2f6fe0'],[.35,'#f59e0b'],[.25,'#139a5c']].forEach(([f,col])=>{c.fillStyle=col;c.beginPath();c.moveTo(x,fy-90*S);c.arc(x,fy-90*S,28*S,a,a+f*Math.PI*2);c.fill();a+=f*Math.PI*2});c.fillStyle='#8a6a4a';c.fillRect(x-4*S,fy-50*S,8*S,50*S)},
+  (c,x,fy,S,t)=>{board(c,x,fy-50*S,90*S,80*S);c.strokeStyle='#d2433f';c.lineWidth=3*S;c.beginPath();[[-34,-22],[-14,-34],[8,-54],[34,-70]].forEach(([a,b],i)=>i?c.lineTo(x+a*S,fy+b*S-20*S):c.moveTo(x+a*S,fy+b*S-20*S));c.stroke();c.fillStyle='#8a6a4a';c.fillRect(x-4*S,fy-50*S,8*S,50*S)},
+  (c,x,fy,S)=>{desk(c,x,fy,S,110*S);c.fillStyle='#ffd23f';c.beginPath();c.moveTo(x-40*S,fy-46*S);c.lineTo(x-4*S,fy-46*S);c.lineTo(x-40*S,fy-86*S);c.fill();c.strokeStyle='#2a2f45';c.lineWidth=2*S;c.beginPath();c.moveTo(x+6*S,fy-47*S);c.lineTo(x+44*S,fy-47*S);c.stroke();for(let i=0;i<8;i++){c.beginPath();c.moveTo(x+8*S+i*5*S,fy-47*S);c.lineTo(x+8*S+i*5*S,fy-52*S);c.stroke()}},
+  (c,x,fy,S)=>{c.strokeStyle='#8a6340';c.lineWidth=4*S;c.beginPath();c.moveTo(x-24*S,fy);c.lineTo(x,fy-120*S);c.lineTo(x+24*S,fy);c.stroke();c.fillStyle='#fff';rr(c,x-30*S,fy-124*S,60*S,48*S,4);c.fill();c.strokeStyle='#bbb';c.lineWidth=1;c.stroke();c.fillStyle='#8b5cf6';c.beginPath();c.moveTo(x-24*S,fy-84*S);c.lineTo(x-8*S,fy-104*S);c.lineTo(x+8*S,fy-94*S);c.lineTo(x+24*S,fy-114*S);c.lineTo(x+24*S,fy-84*S);c.fill()}],
+ C:[(c,x,fy,S)=>{desk(c,x,fy,S,100*S);c.fillStyle='#2a2f45';rr(c,x-18*S,fy-90*S,36*S,44*S,5);c.fill();c.fillStyle='#bfe8c9';c.fillRect(x-14*S,fy-86*S,28*S,10*S);for(let i=0;i<3;i++)for(let j=0;j<3;j++){c.fillStyle='#c9ccd8';c.fillRect(x-14*S+j*10*S,fy-72*S+i*9*S,8*S,6*S)}},
+  (c,x,fy,S)=>{board(c,x,fy-50*S,96*S,80*S);c.strokeStyle='#8892a6';c.lineWidth=1.5;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(x-40*S,fy-122*S+i*16*S);c.lineTo(x+40*S,fy-122*S+i*16*S);c.stroke()}for(let j=0;j<=4;j++){c.beginPath();c.moveTo(x-40*S+j*20*S,fy-122*S);c.lineTo(x-40*S+j*20*S,fy-58*S);c.stroke()}c.fillStyle='#2f6fe0';c.fillRect(x-38*S,fy-120*S,76*S,13*S);c.fillStyle='#8a6a4a';c.fillRect(x-4*S,fy-50*S,8*S,50*S)},
+  (c,x,fy,S)=>{desk(c,x,fy,S,100*S);for(let i=0;i<3;i++){c.fillStyle='#fff';c.fillRect(x-30*S+i*3*S,fy-54*S-i*5*S,54*S,6*S);c.strokeStyle='#bbb';c.strokeRect(x-30*S+i*3*S,fy-54*S-i*5*S,54*S,6*S)}c.fillStyle='#d2433f';c.font=`800 ${12*S}px system-ui`;c.textAlign='center';c.fillText('%',x,fy-72*S)},
+  (c,x,fy,S,t)=>{c.fillStyle='#5a6378';c.fillRect(x-3*S,fy-120*S,6*S,120*S);c.fillRect(x-16*S,fy-4*S,32*S,4*S);c.save();c.translate(x,fy-118*S);c.rotate(Math.sin(t*1.3)*.08);c.strokeStyle='#8a6340';c.lineWidth=3*S;c.beginPath();c.moveTo(-40*S,0);c.lineTo(40*S,0);c.stroke();c.fillStyle='#ffd23f';c.beginPath();c.arc(-40*S,14*S,12*S,0,7);c.arc(40*S,14*S,12*S,0,7);c.fill();c.restore()},
+  (c,x,fy,S)=>{desk(c,x,fy,S,110*S);c.strokeStyle='#8a6340';c.lineWidth=3*S;c.strokeRect(x-34*S,fy-84*S,68*S,38*S);for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-34*S,fy-72*S+i*12*S);c.lineTo(x+34*S,fy-72*S+i*12*S);c.stroke();for(let j=0;j<4;j++){c.fillStyle=['#d2433f','#2f6fe0','#139a5c','#f59e0b'][(i+j)%4];c.beginPath();c.arc(x-26*S+j*17*S,fy-78*S+i*12*S,4.5*S,0,7);c.fill()}}}],
+ D:[(c,x,fy,S)=>{desk(c,x,fy,S,110*S);c.fillStyle='#fff';c.fillRect(x-34*S,fy-62*S,50*S,16*S);c.strokeStyle='#7bb6ff';c.lineWidth=1;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-30*S,fy-58*S+i*4*S);c.lineTo(x+12*S,fy-58*S+i*4*S);c.stroke()}c.fillStyle='#d2433f';c.save();c.translate(x+28*S,fy-52*S);c.rotate(-.7);c.fillRect(-16*S,-2*S,32*S,4*S);c.restore()},
+  (c,x,fy,S)=>{board(c,x,fy-50*S,96*S,80*S);c.fillStyle='#2f6fe0';c.fillRect(x-40*S,fy-122*S,80*S,12*S);for(let i=0;i<3;i++){c.fillStyle='#e6ebf5';c.fillRect(x-40*S,fy-108*S+i*14*S,80*S,12*S)}c.strokeStyle='#139a5c';c.lineWidth=3*S;c.beginPath();c.moveTo(x-30*S,fy-74*S);c.lineTo(x,fy-90*S);c.lineTo(x+30*S,fy-110*S);c.stroke();c.fillStyle='#8a6a4a';c.fillRect(x-4*S,fy-50*S,8*S,50*S)},
+  (c,x,fy,S,t)=>{c.fillStyle='#ffd23f';c.beginPath();c.arc(x,fy-110*S,20*S,0,7);c.fill();c.fillStyle='#c9ccd8';c.fillRect(x-8*S,fy-92*S,16*S,10*S);c.fillRect(x-6*S,fy-82*S,12*S,5*S);c.strokeStyle='rgba(255,210,63,.8)';c.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.4;c.beginPath();c.moveTo(x+Math.cos(a)*26*S,fy-110*S+Math.sin(a)*26*S);c.lineTo(x+Math.cos(a)*34*S,fy-110*S+Math.sin(a)*34*S);c.stroke()}},
+  (c,x,fy,S)=>{c.fillStyle='#8a6340';c.fillRect(x-40*S,fy-170*S,80*S,170*S);c.fillStyle='#a77b52';for(let i=0;i<4;i++){c.fillRect(x-36*S,fy-166*S+i*41*S,72*S,36*S);for(let j=0;j<7;j++){c.fillStyle=['#2f6fe0','#f59e0b','#139a5c','#d2433f','#8b5cf6'][(i+j)%5];c.fillRect(x-33*S+j*9.5*S,fy-162*S+i*41*S,7*S,28*S);c.fillStyle='#a77b52'}}},
+  (c,x,fy,S)=>{c.fillStyle='#ffd23f';c.beginPath();c.moveTo(x-18*S,fy-120*S);c.lineTo(x+18*S,fy-120*S);c.quadraticCurveTo(x+16*S,fy-92*S,x,fy-86*S);c.quadraticCurveTo(x-16*S,fy-92*S,x-18*S,fy-120*S);c.fill();c.fillRect(x-4*S,fy-86*S,8*S,14*S);c.fillRect(x-14*S,fy-72*S,28*S,6*S)}]
+};
+const MAUd={A:['#e9f6ee','#c8e6d2','#139a5c'],B:['#eaf1ff','#c9dcff','#2f6fe0'],C:['#fff6e6','#f6dfb6','#c47a12'],D:['#f1edff','#d6ccff','#6a4fd6']};
+const TENd={A:'Bàn Atlat và bản đồ',B:'Phòng biểu đồ',C:'Phòng thống kê',D:'Phòng nhận xét số liệu'};
+window.__dia={DO:DOd,MAU:MAUd,TEN:TENd};
+/* ---------- thay danh sách quy trình bằng của Địa lí ---------- */
+const GR=[['A','Đọc Atlat và bản đồ','DL-A-0'],['B','Biểu đồ','DL-B-0'],['C','Xử lí số liệu','DL-C-0'],['D','Nhận xét bảng số liệu và giải thích','DL-D-0']];
+const GR_G={'DL-A-01':'10, 12','DL-A-02':'10','DL-A-03':'12','DL-A-04':'10, 12','DL-A-05':'10','DL-A-06':'12','DL-B-01':'12','DL-B-02':'12','DL-B-03':'12','DL-B-04':'12','DL-B-05':'12','DL-B-06':'12','DL-C-01':'10, 12','DL-C-02':'12','DL-C-03':'12','DL-C-04':'10, 12','DL-C-05':'12','DL-C-06':'12','DL-D-01':'12','DL-D-02':'12','DL-D-03':'12','DL-D-04':'12','DL-D-05':'12','DL-D-06':'12'};
+const ALL=GR.map(([k,name,pre])=>[k,name,Object.keys(DIA).filter(id=>id.startsWith(pre)).map(id=>[id,DIA[id].name,GR_G[id]||'12'])]);
+Object.keys(LT).forEach(k=>{delete LT[k]});
+Object.assign(LT,DIA);
+LT_ALL.splice(0,LT_ALL.length,...ALL);
+const st=document.createElement('style');st.textContent='.dl-svg{display:block;width:100%;max-width:340px;margin:6px auto;color:inherit}.dl-tb td,.dl-tb th{padding:6px 8px;font-size:14px}';document.head.appendChild(st);
+window.__diaN=Object.keys(DIA).length;
+})();
+
+/* ===== ITEM 69 · GIÁO VIÊN SỬA CÂU HỎI NGAY TRÊN HÀNH TRÌNH VÀ TRONG PHÒNG KỸ NĂNG · 30/11 =====
+ Chỉ hiện với tài khoản đã đăng nhập có vai trò Giáo viên (đúng môn được giao) hoặc thầy chủ.
+ 1) Hành trình: nút "Sửa câu" trên thẻ câu hỏi → khung sửa đề, phương án, đáp án, gợi ý, lời giải, ẩn câu. Lưu qua op suaCau (có sẵn), hiệu lực ngay, có nhật ký.
+ 2) Phòng Kỹ Năng / Luyện Tập: nút "Sửa chữ" → sửa tên, lời giải thích từng khung Xem, các bước Ráp, dòng Sửa lỗi và phương án, chữ của Thử thách. Lưu qua op kyLuu (Code.gs mới), cả lớp thấy ngay.
+ Không đổi được hình minh hoạ và cách tính của thử thách. */
+(function(){
+if(!window.suaCau||typeof renderCard!=='function')return;
+const CFG=window.CGT_SYNC||{},SC=window.suaCau;
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(body){if(!CFG.relay)throw new Error('relay');const r=await fetch(CFG.relay,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({session:get('cgt-sync')},body))});return r.json()}
+const tst=m=>{try{toast(m)}catch(e){}};
+const deH=h=>String(h==null?'':h).replace(/<br\s*\/?>\n?/gi,'\n').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&nbsp;/g,' ').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+const enH=t=>{let h=String(t==null?'':t).replace(/\r/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/&lt;(\/?)(pre|small)&gt;/gi,'<$1$2>');return h.split(/(<pre>[\s\S]*?<\/pre>)/).map((x,i)=>i%2?x:x.replace(/\n/g,'<br>')).join('')};
+const giu=(goc,t)=>t===deH(goc)?(goc==null?'':goc):enH(t);
+const monQ=code=>/(^|-)G1[0-2][A-Z]|^DIA1[0-2]/.test(code)?'dia':'tin';
+/* ---------- ai được sửa ---------- */
+let ST=null;
+async function nap(){const vt=get('cgt-vt');if(vt!=='chu'&&vt!=='gv'){ST=null;return}
+  if(!(window.cgtSync&&cgtSync.loggedIn&&cgtSync.loggedIn())||!CFG.relay)return;
+  try{const r=await call({op:'vaiTro'});if(r&&r.ok&&(r.vt==='chu'||r.vt==='gv')){ST={vt:r.vt,mon:r.mon||['tin','dia'],ten:r.ten||''};try{refresh()}catch(e){}}else ST=null}catch(e){}}
+const duoc=mon=>!!ST&&(ST.vt==='chu'||ST.mon.indexOf(mon)>=0);
+setTimeout(nap,3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nap()});window.__p69nap=nap;
+/* ---------- khung dùng chung ---------- */
+const st=document.createElement('style');st.textContent=`
+.p69-btn{font:700 12px/1 inherit;font-family:inherit;border:2px solid #7a3cd6;color:#7a3cd6;background:#fff;border-radius:999px;padding:5px 10px;margin-left:8px;cursor:pointer;vertical-align:middle}
+.p69-f label{display:block;margin:10px 0 4px;font-weight:700;font-size:13px}.p69-f textarea,.p69-f input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px;border:1.5px solid #b9c3dc;border-radius:10px;background:#fff;color:#15233b}
+.p69-po{display:flex;gap:6px;align-items:center;margin:6px 0}.p69-po input[type=text]{flex:1}.p69-po select{font:inherit;padding:6px;border-radius:8px}
+.p69-f .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.p69-note{font-size:13px;opacity:.8;margin:6px 0}.p69-msg{min-height:20px;font-weight:700;margin-top:8px}
+.p69-f fieldset{border:1.5px solid #d4dcee;border-radius:12px;margin:10px 0;padding:6px 10px}.p69-g{margin:14px 0 4px;font-weight:800;color:#7a3cd6}`;document.head.appendChild(st);
+document.body.insertAdjacentHTML('beforeend',`<div class="topics" id="p69ed" hidden role="dialog" aria-modal="true" aria-labelledby="p69T"><div class="topics-in"><div class="menu-top"><div><p class="crumb" id="p69K">Dành cho giáo viên</p><h2 id="p69T">Sửa</h2></div><button class="btn" id="p69Close" type="button">Đóng</button></div><div id="p69Body"></div></div></div>`);
+const ED=document.getElementById('p69ed'),EB=document.getElementById('p69Body');
+document.getElementById('p69Close').onclick=()=>{ED.hidden=true};
+function mo(kick,tit,html){document.getElementById('p69K').textContent=kick;document.getElementById('p69T').textContent=tit;EB.innerHTML=html;ED.hidden=false;try{ED.querySelector('.topics-in').scrollTop=0}catch(e){}}
+/* ---------- 1) sửa câu trên Hành trình ---------- */
+function formCau(b){const e=SC.eff(b.c),o=SC.OV[b.c]||{};
+  return`<form class="p69-f" onsubmit="return false"><p class="p69-note">Mã câu: ${esc(b.c)}. Gõ &lt; &gt; &amp; như bình thường; xuống dòng là xuống dòng.</p><label>Đề bài<textarea id="fP" rows="5">${esc(deH(e.p))}</textarea></label>
+  ${b.ty==='tl'?`<label>Đáp án (một con số, dấu phẩy cho phần thập phân)<input type="text" id="fTL" inputmode="decimal" value="${esc(window.tlViet?tlViet(e.a):String(e.a))}"></label>`:b.ty==='mc'?`<fieldset><legend>Phương án (chọn ô tròn ở phương án đúng)</legend>${e.o.map((x,i)=>`<div class="p69-po"><input type="radio" name="fA" value="${i}" ${i===e.a?'checked':''} aria-label="Đáp án đúng là ${'ABCD'[i]}"><b>${'ABCD'[i]}</b><input type="text" class="fO" value="${esc(deH(x))}"></div>`).join('')}</fieldset>`
+   :`<fieldset><legend>Các ý và Đúng / Sai</legend>${e.o.map((x,i)=>`<div class="p69-po"><b>${'abcd'[i]})</b><input type="text" class="fO" value="${esc(deH(x))}"><select class="fDS"><option value="Đ" ${e.a[i]==='Đ'?'selected':''}>Đúng</option><option value="S" ${e.a[i]!=='Đ'?'selected':''}>Sai</option></select></div>`).join('')}</fieldset>`}
+  <label>Gợi ý<textarea id="fH" rows="2">${esc(deH(e.h||''))}</textarea></label><label>Lời giải<textarea id="fE" rows="3">${esc(deH(e.e||''))}</textarea></label>
+  <label><input type="checkbox" id="fAn" ${o.an?'checked':''}> Ẩn câu này khỏi game (học sinh không gặp nữa)</label>
+  <label>Ghi chú lí do sửa (không bắt buộc)<input type="text" id="fGhi" maxlength="300" placeholder="Vd: sửa đáp án theo SGK trang 45"></label>
+  <div class="row"><button type="button" class="btn" data-huy>Huỷ</button><button type="button" class="btn primary" data-luu>Lưu và áp dụng</button></div><p class="p69-msg" data-msg></p></form>`}
+function docCau(f,b){const e0=SC.eff(b.c)||b,x={p:giu(e0.p,f.querySelector('#fP').value),o:[...f.querySelectorAll('.fO')].map((i,k)=>giu((e0.o||[])[k],i.value)),h:giu(e0.h||'',f.querySelector('#fH').value),e:giu(e0.e||'',f.querySelector('#fE').value),an:f.querySelector('#fAn').checked};
+  if(b.ty==='tl'){const v=window.tlDoc?tlDoc(f.querySelector('#fTL').value):parseFloat(f.querySelector('#fTL').value);x.a=isNaN(v)?e0.a:v;x.o=e0.o||[];return x}
+  if(b.ty==='mc'){const r=f.querySelector('input[name="fA"]:checked');x.a=r?+r.value:0}else x.a=[...f.querySelectorAll('.fDS')].map(s=>s.value).join('');return x}
+function suaCauMo(code){const b=SC.GOC.get(code);if(!b)return;mo('Hành trình · dành cho giáo viên','Sửa câu hỏi',formCau(b));
+  const f=EB.querySelector('.p69-f'),msg=f.querySelector('[data-msg]');
+  f.querySelector('[data-huy]').onclick=()=>{ED.hidden=true};
+  f.querySelector('[data-luu]').onclick=async e=>{const btn=e.target,x=docCau(f,b),cu=SC.eff(code),o=SC.OV[code]||{};
+    if(b.ty==='mc'&&x.o.some(t=>!t.trim())){msg.textContent='Phương án không được để trống.';return}
+    const sau={};['p','h','e'].forEach(k=>{if((x[k]||'')!==(cu[k]||''))sau[k]=x[k]});if(JSON.stringify(x.o)!==JSON.stringify(cu.o))sau.o=x.o;if(JSON.stringify(x.a)!==JSON.stringify(cu.a))sau.a=x.a;if(!!x.an!==!!o.an)sau.an=x.an;
+    if(!Object.keys(sau).length){msg.textContent='Chưa có gì thay đổi.';return}
+    btn.disabled=true;msg.textContent='Đang lưu…';
+    try{const r=await call({op:'suaCau',code,sau,goc:{p:b.p,o:b.o,a:b.a,h:b.h,e:b.e},ghi:f.querySelector('#fGhi').value});
+      if(!r.ok){btn.disabled=false;msg.textContent=r.err==='mon'?'Câu này không thuộc môn thầy cô được giao.':r.err==='quyen'?'Tài khoản chưa có quyền biên tập.':'Chưa lưu được ('+r.err+').';return}
+      const ov=Object.assign({},SC.OV);ov[code]=Object.assign({},o,sau,{ten:ST&&ST.ten||'',at:r.at});SC.OV=ov;ED.hidden=true;
+      try{const q=RUN.list[RUN.idx];if(q&&q.code===code&&!x.an){RUN.st=initState(q);RUN.phase='answer';RUN.fb=null;RUN.attempt=1;renderCard()}}catch(err){}
+      tst(sau.an===true?'Đã ẩn câu này: học sinh sẽ không gặp ở lượt sau':'Đã lưu, có hiệu lực ngay trong game')}
+    catch(err){btn.disabled=false;msg.textContent='Không kết nối được trạm.'}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#p69Btn');if(b){e.preventDefault();const q=RUN.list[RUN.idx];if(q&&q.code)suaCauMo(q.code)}});
+function nutCau(){const q=RUN.list&&RUN.list[RUN.idx],card=document.getElementById('card');if(!card)return;const old=card.querySelector('#p69Btn');
+  const ok=q&&q.code&&SC.GOC.has(q.code)&&duoc(monQ(q.code));
+  if(!ok){if(old)old.remove();return}
+  if(old)return;const m=card.querySelector('.qmeta .type')||card.querySelector('.qmeta');if(m)m.insertAdjacentHTML('beforeend','<button type="button" class="p69-btn" id="p69Btn">Sửa câu</button>')}
+const _rc=renderCard;renderCard=function(){const r=_rc.apply(this,arguments);try{nutCau()}catch(e){}return r};
+/* ---------- 2) sửa chữ trong Phòng Kỹ Năng ---------- */
+if(typeof LT!=='undefined'&&typeof ltRender==='function'){
+const KEY='ky-sua';let KS={};try{KS=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const monKy=id=>String(id).indexOf('DL-')===0?'dia':'tin';
+function getAt(o,p){const ks=p.split('.');let c=o;for(const k of ks){if(c==null)return undefined;c=c[k]}return c}
+function setAt(o,p,v){const ks=p.split('.'),last=ks.pop();let c=o;for(const k of ks){if(c==null)return false;c=c[k]}if(c==null||typeof c[last]!=='string')return false;c[last]=v;return true}
+function truong(id){const P=LT[id],o=[];if(!P)return o;const S=(p,l,v)=>{if(typeof v==='string')o.push([p,l,v])};
+  S('name','Tên quy trình',P.name);
+  (P.watch||[]).forEach((f,i)=>S(`watch.${i}.cap`,`Bước Xem · khung ${i+1}`,f&&f.cap));
+  const B=P.build||{};S('build.prompt','Bước Ráp · đề',B.prompt);(Array.isArray(B.items)?B.items:[]).forEach((t,i)=>S(`build.items.${i}`,`Bước Ráp · dòng ${i+1} (đúng thứ tự)`,t));
+  const F=P.fix||{};S('fix.prompt','Bước Sửa lỗi · đề',F.prompt);(Array.isArray(F.lines)?F.lines:[]).forEach((t,i)=>{S(`fix.lines.${i}`,`Sửa lỗi · dòng ${i+1}${(F.bad||[]).includes(i)?' (dòng có lỗi)':''}`,t);if(F.opts&&Array.isArray(F.opts[i]))F.opts[i].forEach((x,j)=>S(`fix.opts.${i}.${j}`,`Sửa lỗi · dòng ${i+1} · cách sửa ${j+1}${F.ans&&F.ans[i]===j?' (đúng)':''}`,x))});
+  const C=P.chal||{};S('chal.prompt','Thử thách · đề',C.prompt);S('chal.note','Thử thách · lời giải thích',C.note);S('chal.hint','Thử thách · gợi ý khi sai',C.hint);
+  (Array.isArray(C.groups)?C.groups:[]).forEach((t,i)=>S(`chal.groups.${i}`,`Thử thách · nhóm ${i+1}`,t));
+  (Array.isArray(C.items)?C.items:[]).forEach((it,i)=>{if(Array.isArray(it))S(`chal.items.${i}.0`,`Thử thách · thẻ ${i+1} (nhóm: ${C.groups?C.groups[it[1]]:it[1]})`,it[0])});
+  return o}
+function apDungKy(){Object.keys(KS).forEach(id=>{const P=LT[id],f=KS[id]&&KS[id].f;if(!P||!f)return;Object.keys(f).forEach(p=>{setAt(P,p,f[p])});
+  if(f.name)LT_ALL.forEach(g=>g[2].forEach(x=>{if(x[0]===id)x[1]=f.name}))})}
+apDungKy();
+async function taiKy(){if(!CFG.relay)return;try{const r=await call({op:'kySua'});if(r&&r.ok&&r.ds){KS=r.ds;try{localStorage.setItem(KEY,JSON.stringify(KS))}catch(e){}apDungKy()}}catch(e){}}
+setTimeout(taiKy,2000);
+function suaKyMo(id){const P=LT[id],T=truong(id);let g='';
+  const grp=l=>l.split(' · ')[0];let last='';
+  const html=`<form class="p69-f" onsubmit="return false"><p class="p69-note">${esc(id)}. Chỉ sửa được chữ; hình minh hoạ và cách tính của thử thách giữ nguyên. Có thể dùng &lt;b&gt;đậm&lt;/b&gt;, &lt;i&gt;nghiêng&lt;/i&gt;.</p>`+T.map(([p,l,v],i)=>{const h=grp(l);const head=h!==last?(last=h,`<p class="p69-g">${esc(h)}</p>`):'';return head+`<label for="ky${i}">${esc(l.indexOf(' · ')>0?l.slice(l.indexOf(' · ')+3):l)}</label><textarea id="ky${i}" data-p="${esc(p)}" rows="${v.length>70?3:2}">${esc(v)}</textarea>`}).join('')+`<div class="row"><button type="button" class="btn" data-huy>Huỷ</button><button type="button" class="btn primary" data-luu>Lưu và áp dụng</button></div><p class="p69-msg" data-msg></p></form>`;
+  mo('Phòng Kỹ Năng · dành cho giáo viên','Sửa chữ: '+P.name,html);
+  const f=EB.querySelector('.p69-f'),msg=f.querySelector('[data-msg]');
+  f.querySelector('[data-huy]').onclick=()=>{ED.hidden=true};
+  f.querySelector('[data-luu]').onclick=async e=>{const btn=e.target,sua={},goc={};
+    f.querySelectorAll('textarea').forEach(t=>{const p=t.dataset.p,cu=getAt(P,p);if(typeof cu==='string'&&t.value!==cu&&t.value.trim()){sua[p]=t.value;goc[p]=cu}});
+    if(!Object.keys(sua).length){msg.textContent='Chưa có gì thay đổi.';return}
+    btn.disabled=true;msg.textContent='Đang lưu…';
+    try{const r=await call({op:'kyLuu',id,sua,goc});
+      if(!r.ok){btn.disabled=false;msg.textContent=r.err==='mon'?'Quy trình này không thuộc môn thầy cô được giao.':r.err==='quyen'?'Tài khoản chưa có quyền biên tập.':r.err==='op'||r.err===undefined?'Trạm chưa có chức năng này: thầy cần dán Code.gs mới.':'Chưa lưu được ('+r.err+').';return}
+      KS[id]=Object.assign({},KS[id]||{},{f:Object.assign({},(KS[id]||{}).f||{},sua),at:r.at});try{localStorage.setItem(KEY,JSON.stringify(KS))}catch(x){}apDungKy();ED.hidden=true;try{ltRender()}catch(x){}tst('Đã lưu, có hiệu lực ngay cho cả lớp')}
+    catch(err){btn.disabled=false;msg.textContent='Không kết nối được trạm.'}}}
+window.__p69ky={truong,suaKyMo,apDungKy,get KS(){return KS}};
+const _lr=ltRender;ltRender=function(){const r=_lr.apply(this,arguments);try{if(LTS.id&&duoc(monKy(LTS.id))){const h=ltBody.querySelector('.lt-head');if(h&&!h.querySelector('#p69Ky'))h.insertAdjacentHTML('beforeend','<button type="button" class="p69-btn" id="p69Ky">Sửa chữ</button>')}}catch(e){}return r};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#p69Ky');if(b){e.preventDefault();if(LTS.id)suaKyMo(LTS.id)}});
+}
+function refresh(){try{nutCau()}catch(e){}try{if(typeof LTS!=='undefined'&&LTS.id&&!document.getElementById('luyen').hidden)ltRender()}catch(e){}}
+window.__p69={get ST(){return ST},set ST(v){ST=v;refresh()},suaCauMo};
+})();
+
+/* ===== ITEM 73 · CÀI LÊN MÀN HÌNH CHÍNH, CHẠY TOÀN MÀN HÌNH, DÙNG KHI MẠNG YẾU (PWA) · 30/11 =====
+ Tệp đi kèm trên kho: manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png (cùng thư mục với index.html). */
+(function(){
+const H=location.hostname,ok=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(H)&&/^https?:$/.test(location.protocol);
+let dp=null;const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+if(ok&&'serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ve()});
+addEventListener('appinstalled',()=>{dp=null;ve();try{toast('Đã cài Vua Học Bá lên màn hình chính')}catch(e){}});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const box=document.getElementById('segSky'),host=box&&box.closest('.set');
+if(host)host.insertAdjacentHTML('beforebegin','<div class="set" id="p73"><b>Cài lên màn hình chính</b><div class="lc-cur"><span id="p73t"></span><button type="button" class="btn small" id="p73b">Cài đặt</button></div><small id="p73h"></small></div>');
+function ve(){const t=document.getElementById('p73t'),b=document.getElementById('p73b'),h=document.getElementById('p73h');if(!t)return;
+  if(standalone()){t.textContent='Đang chạy như một ứng dụng';b.hidden=true;h.textContent='Mất mạng vẫn mở được; tiến độ được lưu và gửi lên khi có mạng lại.';return}
+  b.hidden=false;
+  if(dp){t.textContent='Cài game như một ứng dụng';h.textContent='Mở toàn màn hình, vào nhanh hơn, dùng được khi mạng yếu.';b.onclick=async()=>{try{dp.prompt();await dp.userChoice}catch(e){}dp=null;ve()}}
+  else if(ios){t.textContent='Trên iPhone, iPad';b.textContent='Xem cách';h.textContent='Mở bằng Safari › bấm nút Chia sẻ (hình ô vuông có mũi tên) › Thêm vào Màn hình chính.';b.onclick=()=>{try{toast('Safari › Chia sẻ › Thêm vào Màn hình chính')}catch(e){}}}
+  else{t.textContent='Cài game lên điện thoại';b.textContent='Xem cách';h.textContent='Trong Chrome: bấm menu ⋮ › Cài đặt ứng dụng (hoặc Thêm vào màn hình chính). Trên máy tính: biểu tượng cài ở thanh địa chỉ.';b.onclick=()=>{try{toast('Chrome › menu ⋮ › Cài đặt ứng dụng')}catch(e){}}}}
+ve();setInterval(ve,5000);
+})();
+
+/* ===== ITEM 75 · PHÒNG WEB: SỔ TAY THẺ HTML VÀ THUỘC TÍNH CSS, LUYỆN GÕ MÃ, THẺ NHỚ · 01/12 =====
+ Dữ liệu: mỗi mục [id, nhóm, tên, công dụng, ví dụ (1 dòng), lỗi hay gặp, mẹo nhớ, đề gõ, điều kiện chấm, câu sai (tuỳ chọn), khởi đầu (tuỳ chọn)]
+ Chấm tự động bằng cách đọc mã học sinh gõ (không chạy script); xem trước dùng bộ lọc an toàn. */
+(function(){
+if(window.MON==='dia'||typeof renderCard!=='function'||typeof LT==='undefined')return;
+const PG='<h1>Tin học 12</h1><p class="nhac" id="tb">Ôn tập HTML và CSS</p><ul><li>Thẻ</li><li>Thuộc tính</li></ul>';
+const rx=s=>new RegExp(s,'i');
+/* HTML: ck = [{tag,n,in,attr,txt}] ; CSS: ck = {sel,p,v} (v: mảng chuỗi chấp nhận, hoặc regex) */
+const H=[
+/* ----- Khung trang ----- */
+['html','Khung trang','<html>','Thẻ gốc, bao toàn bộ trang web (gồm head và body).','<html lang="vi"> ... </html>','Quên thẻ đóng </html>','Mọi thứ trong trang đều nằm trong html','Viết khung trang: thẻ html chứa head và body.',[{tag:'html'},{tag:'head',in:'html'},{tag:'body',in:'html'}],'<html> <body> </html>','<html>\n  <head>\n  </head>\n  <body>\n    \n  </body>\n</html>'],
+['head','Khung trang','<head>','Phần đầu trang: chứa tiêu đề, bảng mã, liên kết CSS. Nội dung trong head không hiện ra trang.','<head> <title>Trang của em</title> </head>','Đặt nội dung hiển thị (h1, p) vào head','head = đầu, chứa thông tin, không hiện','Trong head đặt thẻ title có chữ "Trang của em".',[{tag:'head'},{tag:'title',in:'head',txt:1}],'<head> <h1>Trang của em</h1> </head>','<html>\n  <head>\n    \n  </head>\n  <body>\n  </body>\n</html>'],
+['title','Khung trang','<title>','Đặt tên trang, hiện trên thanh tab của trình duyệt.','<title>Ôn Tin học 12</title>','Đặt title trong body','title = tên trên tab','Trong head đặt thẻ title có chữ "Tin học 12".',[{tag:'title',in:'head',txt:1}],'<body> <title>Tin học 12</title> </body>','<html>\n  <head>\n    \n  </head>\n  <body>\n  </body>\n</html>'],
+['body','Khung trang','<body>','Phần thân trang: mọi nội dung người xem nhìn thấy.','<body> <h1>Xin chào</h1> </body>','Viết nội dung ngoài body','body = thân, nội dung hiện ra','Trong body đặt thẻ h1 có chữ "Xin chào".',[{tag:'body'},{tag:'h1',in:'body',txt:1}],'<body> Xin chào','<html>\n  <head></head>\n  <body>\n    \n  </body>\n</html>'],
+['meta','Khung trang','<meta charset>','Khai báo bảng mã ký tự (UTF-8) để hiện đúng tiếng Việt. Là thẻ rỗng, không có thẻ đóng.','<meta charset="UTF-8">','Viết <meta charset="UTF-8"></meta> (thẻ rỗng không cần đóng)','meta = thông tin về trang','Trong head đặt thẻ meta có thuộc tính charset.',[{tag:'meta',attr:'charset'}],'<meta charset>','<head>\n  \n</head>'],
+/* ----- Văn bản ----- */
+['h1','Văn bản','<h1> … <h6>','Tiêu đề; h1 lớn nhất, h6 nhỏ nhất. Mỗi trang thường chỉ có một h1.','<h1>Tin học 12</h1>','Dùng h1 chỉ để chữ to, quên rằng h1 là tiêu đề chính','h1 to nhất, h6 nhỏ nhất','Viết tiêu đề h1 "Tin học 12" và tiêu đề phụ h2 "HTML".',[{tag:'h1',txt:1},{tag:'h2',txt:1}],'<h1>Tin học 12</h2>','<h1></h1>\n'],
+['p','Văn bản','<p>','Đoạn văn. Trình duyệt tự xuống dòng và thêm khoảng cách trước, sau đoạn.','<p>Đây là một đoạn văn.</p>','Dùng nhiều <br> thay cho nhiều thẻ p','p = paragraph (đoạn)','Viết hai đoạn văn bằng hai thẻ p.',[{tag:'p',n:2,txt:1}],'<p>Đoạn 1<p>Đoạn 2','<p></p>\n'],
+['br','Văn bản','<br>','Xuống dòng trong cùng một đoạn. Là thẻ rỗng, không có thẻ đóng.','Dòng 1<br>Dòng 2','Viết <br></br> hoặc dùng br để tạo khoảng cách lớn','br = break (ngắt dòng)','Viết một đoạn p có chữ "Dòng 1", xuống dòng bằng br, rồi "Dòng 2".',[{tag:'p',txt:1},{tag:'br',in:'p'}],'Dòng 1</br>Dòng 2','<p>\n  \n</p>'],
+['hr','Văn bản','<hr>','Kẻ một đường ngang phân cách nội dung. Thẻ rỗng.','<hr>','Viết <hr></hr>','hr = horizontal rule (kẻ ngang)','Viết một đoạn p, thêm đường kẻ ngang hr, rồi một đoạn p nữa.',[{tag:'p',n:2,txt:1},{tag:'hr'}],'<hr/></hr>','<p>Trên</p>\n\n<p>Dưới</p>'],
+['b','Văn bản','<b> hoặc <strong>','In đậm chữ. strong còn mang nghĩa "quan trọng".','<p>Chữ <b>đậm</b></p>','Quên thẻ đóng </b> làm cả đoạn bị đậm','b = bold (đậm)','Viết một đoạn p, trong đó chữ "quan trọng" in đậm.',[{tag:'p',txt:1},{tag:'b',in:'p',txt:1,or:'strong'}],'<p>Chữ <b>đậm</p>','<p>Đây là ... </p>'],
+['i','Văn bản','<i> hoặc <em>','In nghiêng chữ. em còn mang nghĩa "nhấn mạnh".','<p>Chữ <i>nghiêng</i></p>','Nhầm i với in đậm','i = italic (nghiêng)','Viết một đoạn p, trong đó chữ "nghiêng" in nghiêng.',[{tag:'p',txt:1},{tag:'i',in:'p',txt:1,or:'em'}],'<p>Chữ <i>nghiêng</p>','<p>Đây là chữ ... </p>'],
+['span','Văn bản','<span>','Khung nội dòng, không xuống dòng. Dùng để bọc một đoạn chữ rồi gắn style, class.','<span class="do">đỏ</span>','Dùng span thay cho div khi cần khối','span = nhịp nội dòng','Viết đoạn p có một thẻ span bọc chữ "đỏ".',[{tag:'p',txt:1},{tag:'span',in:'p',txt:1}],'<span>đỏ<span>','<p>Chữ <span></span> nổi bật</p>'],
+['div','Văn bản','<div>','Khung khối, tự xuống dòng, dùng gom nhóm các thẻ để bố cục và gắn CSS.','<div class="khung"> ... </div>','Lạm dụng div thay cho thẻ có nghĩa như h1, p, ul','div = division (khối)','Viết một thẻ div chứa tiêu đề h1 và đoạn p.',[{tag:'div'},{tag:'h1',in:'div',txt:1},{tag:'p',in:'div',txt:1}],'<div><h1>Tiêu đề</div></h1>','<div>\n  \n</div>'],
+/* ----- Liên kết, ảnh ----- */
+['a','Liên kết, ảnh','<a href>','Siêu liên kết. Thuộc tính href là địa chỉ đích; chữ giữa hai thẻ là chữ để bấm.','<a href="https://moet.gov.vn">Bộ GD&ĐT</a>','Viết src thay cho href; thiếu dấu ngoặc kép','a = anchor (neo); href = địa chỉ','Viết liên kết có chữ "Trang chủ", href là "index.html".',[{tag:'a',attr:'href',txt:1}],'<a src="index.html">Trang chủ</a>','<a></a>'],
+['img','Liên kết, ảnh','<img src alt>','Chèn ảnh. src là đường dẫn ảnh; alt là chữ thay thế khi không tải được ảnh. Thẻ rỗng.','<img src="logo.png" alt="Logo trường">','Quên alt; viết href thay cho src; thêm </img>','img = image; src = nguồn; alt = chữ thay','Chèn ảnh có src là "logo.png" và alt là "Logo".',[{tag:'img',attr:'src'},{tag:'img',attr:'alt'}],'<img href="logo.png">','<img>'],
+/* ----- Danh sách ----- */
+['ul','Danh sách','<ul>','Danh sách không đánh số (có chấm đầu dòng). Chỉ chứa các thẻ li.','<ul> <li>Táo</li> <li>Cam</li> </ul>','Đặt chữ trực tiếp trong ul mà không có li','ul = unordered list (không thứ tự)','Tạo danh sách không đánh số có 2 mục li.',[{tag:'ul'},{tag:'li',n:2,in:'ul',txt:1}],'<ul>Táo, Cam</ul>','<ul>\n  \n</ul>'],
+['ol','Danh sách','<ol>','Danh sách đánh số thứ tự 1, 2, 3. Chỉ chứa các thẻ li.','<ol> <li>Bước 1</li> <li>Bước 2</li> </ol>','Nhầm ol với ul','ol = ordered list (có thứ tự)','Tạo danh sách đánh số có 3 mục li.',[{tag:'ol'},{tag:'li',n:3,in:'ol',txt:1}],'<ol><ul><li>1</li></ul></ol>','<ol>\n  \n</ol>'],
+['li','Danh sách','<li>','Một mục của danh sách (list item), đặt trong ul hoặc ol.','<li>Mục thứ nhất</li>','Dùng li ngoài ul, ol','li = list item (mục)','Tạo ul có 2 mục li, mục đầu có chữ "HTML", mục sau "CSS".',[{tag:'ul'},{tag:'li',n:2,in:'ul',txt:1}],'<li>HTML<li>CSS','<ul>\n  \n</ul>'],
+/* ----- Bảng ----- */
+['table','Bảng','<table>','Tạo bảng gồm các hàng tr; mỗi hàng chứa các ô td hoặc th.','<table> <tr> <td>A</td> </tr> </table>','Đặt td trực tiếp trong table, bỏ tr','table = bảng','Tạo bảng có 1 hàng tr, 2 ô td.',[{tag:'table'},{tag:'tr',in:'table'},{tag:'td',n:2,in:'tr',txt:1}],'<table><td>A</td></table>','<table>\n  \n</table>'],
+['tr','Bảng','<tr>','Một hàng của bảng (table row), chứa các ô td hoặc th.','<tr> <td>1</td> <td>2</td> </tr>','Đặt tr ngoài table','tr = table row (hàng)','Tạo bảng có 2 hàng tr, mỗi hàng 2 ô td.',[{tag:'table'},{tag:'tr',n:2,in:'table'},{tag:'td',n:4,in:'tr',txt:1}],'<tr><tr><td>1</td></tr>','<table>\n  \n</table>'],
+['td','Bảng','<td>','Một ô dữ liệu của bảng (table data).','<td>Toán</td>','Quên đóng </td>','td = table data (ô dữ liệu)','Tạo bảng 1 hàng có 3 ô td.',[{tag:'table'},{tag:'tr',in:'table'},{tag:'td',n:3,in:'tr',txt:1}],'<tr><td>Toán<td>Lý</tr>','<table>\n  <tr>\n    \n  </tr>\n</table>'],
+['th','Bảng','<th>','Ô tiêu đề của bảng (table header): mặc định in đậm và căn giữa.','<th>Môn</th>','Dùng td thay cho th ở hàng tiêu đề','th = table header (ô tiêu đề)','Tạo bảng có hàng tiêu đề gồm 2 ô th: "Môn" và "Điểm".',[{tag:'table'},{tag:'tr',in:'table'},{tag:'th',n:2,in:'tr',txt:1}],'<tr><td>Môn</td></tr>','<table>\n  <tr>\n    \n  </tr>\n</table>'],
+/* ----- Biểu mẫu ----- */
+['form','Biểu mẫu','<form>','Biểu mẫu nhập liệu, bao các ô nhập. action là nơi nhận dữ liệu, method là cách gửi (get, post).','<form action="gui.php" method="post">','Đặt ô nhập ngoài form; thiếu action','form = mẫu đơn','Tạo form có action là "gui.php" và method là "post", chứa một ô input.',[{tag:'form',attr:'action'},{tag:'form',attr:'method'},{tag:'input',in:'form'}],'<form action=gui.php method post>','<form>\n  \n</form>'],
+['input','Biểu mẫu','<input type>','Ô nhập liệu. type quyết định kiểu: text, password, email, number, checkbox, radio, submit. Thẻ rỗng.','<input type="text" name="ten">','Quên name nên dữ liệu không gửi đi','input = ô nhập; type = kiểu','Tạo ô nhập văn bản: input có type là "text" và name là "ten".',[{tag:'input',attr:'type'},{tag:'input',attr:'name'}],'<input text="ten">','<form>\n  \n</form>'],
+['label','Biểu mẫu','<label>','Nhãn chữ gắn với ô nhập; bấm vào nhãn thì ô nhập được chọn nếu for trùng id.','<label for="ten">Họ tên</label>','Thuộc tính for không trùng id của input','label = nhãn; for ↔ id','Tạo label có for là "ten" và một input có id là "ten".',[{tag:'label',attr:'for',txt:1},{tag:'input',attr:'id'}],'<label>Họ tên</label>','<form>\n  \n</form>'],
+['textarea','Biểu mẫu','<textarea>','Ô nhập văn bản nhiều dòng. Có thẻ đóng; dùng rows, cols để đặt cỡ.','<textarea rows="4" cols="30"></textarea>','Viết như thẻ rỗng <textarea />','textarea = vùng văn bản','Tạo textarea có rows là 4.',[{tag:'textarea',attr:'rows'}],'<textarea rows=4>','<form>\n  \n</form>'],
+['select','Biểu mẫu','<select> <option>','Danh sách thả xuống; mỗi lựa chọn là một thẻ option.','<select> <option>10</option> </select>','Đặt option ngoài select','select = chọn; option = lựa chọn','Tạo select có 3 lựa chọn option.',[{tag:'select'},{tag:'option',n:3,in:'select',txt:1}],'<select><li>10</li></select>','<select>\n  \n</select>'],
+['button','Biểu mẫu','<button>','Nút bấm. type="submit" gửi biểu mẫu; type="reset" xoá trắng.','<button type="submit">Gửi</button>','Quên type trong form nên nút hành xử không như ý','button = nút','Tạo nút button có type là "submit", chữ "Gửi".',[{tag:'button',attr:'type',txt:1}],'<button submit>Gửi</button>','<form>\n  \n</form>'],
+['link','Khung trang','<link> và <style>','link nối tệp CSS ngoài; style viết CSS ngay trong trang.','<link rel="stylesheet" href="style.css">','Quên rel="stylesheet" hoặc viết src thay cho href','link rel=stylesheet → tệp CSS ngoài','Trong head nối tệp CSS: link có rel là "stylesheet", href là "style.css".',[{tag:'link',attr:'rel'},{tag:'link',attr:'href'}],'<link src="style.css">','<head>\n  \n</head>'],
+['attr','Văn bản','Thuộc tính class, id','class gắn nhóm (dùng chung nhiều thẻ); id là tên riêng, mỗi trang chỉ dùng một lần.','<p class="nhac" id="tb">','Dùng một id cho nhiều thẻ','class = lớp (nhiều); id = riêng (một)','Viết thẻ p có class là "nhac" và id là "tb".',[{tag:'p',attr:'class',txt:1},{tag:'p',attr:'id'}],'<p class=nhac id=tb id=ab>','<p></p>']
+];
+const C=[
+/* ----- Cú pháp ----- */
+['qt','Cú pháp','Quy tắc CSS','Một quy tắc gồm bộ chọn và khối khai báo {thuộc tính: giá trị;}. Thuộc tính và giá trị cách nhau dấu hai chấm, mỗi khai báo kết thúc bằng dấu chấm phẩy.','h1 { color: red; }','Dùng dấu = thay cho dấu : hoặc quên dấu ;','bộ chọn { thuộc tính: giá trị; }','Viết quy tắc cho h1 với màu chữ (color) là red.',{sel:'h1',p:'color',v:['red']},'h1 { color = red }'],
+['nhung','Cú pháp','Ba cách gắn CSS','Nội tuyến (thuộc tính style trong thẻ), nội bộ (thẻ style trong head), ngoài (tệp .css nối bằng link). Tệp ngoài tiện nhất khi nhiều trang.','<p style="color: red;">','Nhầm cách gắn: viết luật CSS ngoài thẻ style','style trong thẻ / thẻ style / tệp ngoài','Viết quy tắc cho p với màu chữ (color) là blue.',{sel:'p',p:'color',v:['blue']},'p { color = blue; }'],
+['bc','Bộ chọn','Bộ chọn thẻ, class, id','Thẻ: p. Class: .nhac (dấu chấm). Id: #tb (dấu thăng). Nhiều thẻ cùng luật: ngăn bằng dấu phẩy.','.nhac { color: green; }','Quên dấu chấm trước tên class; quên dấu thăng trước id','. = class; # = id; , = nhiều bộ chọn','Viết quy tắc cho class nhac với màu chữ (color) là green.',{sel:'.nhac',p:'color',v:['green']},'nhac { color: green; }'],
+['id','Bộ chọn','Bộ chọn id #','Chọn thẻ có đúng id đó. Id là duy nhất nên độ ưu tiên cao hơn class.','#tb { color: red; }','Dùng dấu chấm thay cho dấu thăng','# = id (duy nhất)','Viết quy tắc cho #tb với màu chữ (color) là red.',{sel:'#tb',p:'color',v:['red']},'.tb { color: red; }'],
+['con','Bộ chọn','Bộ chọn con cháu','Hai bộ chọn cách nhau dấu cách: chọn thẻ nằm bên trong thẻ kia.','ul li { color: navy; }','Dùng dấu phẩy thay cho dấu cách (nghĩa khác hẳn)','dấu cách = nằm bên trong','Viết quy tắc chọn li nằm trong ul, đặt màu chữ (color) là navy.',{sel:'ul li',p:'color',v:['navy']},'ul, li { color: navy; }'],
+['hov','Bộ chọn','Giả lớp :hover','Áp dụng khi rê chuột lên thẻ.','a:hover { color: red; }','Viết a::hover hoặc quên dấu hai chấm','hover = rê chuột','Viết quy tắc cho li:hover với màu nền (background-color) là yellow.',{sel:'li:hover',p:'background-color',v:['yellow']},'li.hover { background-color: yellow; }'],
+['sao','Bộ chọn','Bộ chọn *','Dấu sao chọn mọi thẻ trong trang.','* { margin: 0; }','Dùng * cho hiệu ứng nặng khiến trang chậm','* = tất cả','Viết quy tắc chọn mọi thẻ (*) với margin là 0.',{sel:'*',p:'margin',v:['0','0px']},'all { margin: 0; }'],
+/* ----- Màu và chữ ----- */
+['color','Màu và chữ','color','Màu chữ. Giá trị có thể là tên màu (red), mã thập lục phân (#ff0000), hoặc rgb(255,0,0).','p { color: teal; }','Viết colour hoặc text-color','color = màu chữ','Viết quy tắc cho h1 với màu chữ (color) là teal.',{sel:'h1',p:'color',v:['teal']},'h1 { colour: teal; }'],
+['bgc','Màu và chữ','background-color','Màu nền của thẻ.','p { background-color: yellow; }','Viết bg-color hoặc background','background-color = màu nền','Viết quy tắc cho p với màu nền (background-color) là yellow.',{sel:'p',p:'background-color',v:['yellow']},'p { bg-color: yellow; }'],
+['fs','Màu và chữ','font-size','Cỡ chữ; thường dùng px, em hoặc %.','p { font-size: 18px; }','Quên đơn vị (18 thay vì 18px)','font-size = cỡ chữ (nhớ đơn vị)','Viết quy tắc cho p với cỡ chữ (font-size) là 18px.',{sel:'p',p:'font-size',v:['18px']},'p { font-size: 18; }'],
+['ff','Màu và chữ','font-family','Họ phông chữ; viết dự phòng cách nhau dấu phẩy, tên có dấu cách đặt trong ngoặc kép.','p { font-family: Arial, sans-serif; }','Viết font hoặc fontfamily','font-family = họ phông','Viết quy tắc cho p với họ phông (font-family) là Arial, sans-serif.',{sel:'p',p:'font-family',v:['arial,sans-serif','arial,"sans-serif"']},'p { font: Arial; }'],
+['fw','Màu và chữ','font-weight','Độ đậm của chữ: normal, bold hoặc 100 đến 900.','h1 { font-weight: bold; }','Viết font-bold','weight = cân nặng = độ đậm','Viết quy tắc cho li với độ đậm (font-weight) là bold.',{sel:'li',p:'font-weight',v:['bold','700']},'li { font-bold: bold; }'],
+['fst','Màu và chữ','font-style','Kiểu chữ: normal hoặc italic (nghiêng).','p { font-style: italic; }','Viết font-style: slanted','style = kiểu; italic = nghiêng','Viết quy tắc cho p với kiểu chữ (font-style) là italic.',{sel:'p',p:'font-style',v:['italic']},'p { font-style: nghieng; }'],
+['ta','Màu và chữ','text-align','Căn lề văn bản: left, center, right, justify.','h1 { text-align: center; }','Viết align hoặc text-align: middle','center = căn giữa','Viết quy tắc cho h1 với căn lề (text-align) là center.',{sel:'h1',p:'text-align',v:['center']},'h1 { text-align: middle; }'],
+['td','Màu và chữ','text-decoration','Gạch chân, gạch ngang hoặc bỏ gạch: underline, line-through, none.','a { text-decoration: none; }','Viết text-decoration: no','none = bỏ gạch chân liên kết','Viết quy tắc cho li với text-decoration là underline.',{sel:'li',p:'text-decoration',v:['underline']},'li { text-decorate: underline; }'],
+['tt','Màu và chữ','text-transform','Đổi kiểu chữ hoa thường: uppercase, lowercase, capitalize.','h1 { text-transform: uppercase; }','Viết text-case','uppercase = IN HOA','Viết quy tắc cho h1 với text-transform là uppercase.',{sel:'h1',p:'text-transform',v:['uppercase']},'h1 { text-transform: upper; }'],
+['lh','Màu và chữ','line-height','Chiều cao dòng (khoảng cách giữa các dòng chữ).','p { line-height: 1.5; }','Viết line-spacing','line-height = cao một dòng','Viết quy tắc cho p với line-height là 1.5.',{sel:'p',p:'line-height',v:['1.5']},'p { line-spacing: 1.5; }'],
+/* ----- Hộp và khoảng cách ----- */
+['wh','Hộp và khoảng cách','width, height','Chiều rộng và chiều cao nội dung của thẻ.','div { width: 200px; height: 100px; }','Viết size: 200px','width = ngang, height = đứng','Viết quy tắc cho #tb với width là 200px.',{sel:'#tb',p:'width',v:['200px']},'#tb { wide: 200px; }'],
+['margin','Hộp và khoảng cách','margin','Lề ngoài: khoảng cách giữa thẻ và các thẻ xung quanh. Viết 1 giá trị cho cả 4 phía, hoặc theo thứ tự trên, phải, dưới, trái.','p { margin: 10px; }','Nhầm margin với padding','margin = lề ngoài','Viết quy tắc cho p với margin là 10px.',{sel:'p',p:'margin',v:['10px']},'p { margins: 10px; }'],
+['padding','Hộp và khoảng cách','padding','Đệm trong: khoảng cách giữa nội dung và đường viền.','p { padding: 8px; }','Nhầm padding với margin','padding = đệm trong','Viết quy tắc cho p với padding là 8px.',{sel:'p',p:'padding',v:['8px']},'p { padding = 8px; }'],
+['border','Hộp và khoảng cách','border','Đường viền: độ dày, kiểu, màu viết liền nhau.','p { border: 1px solid black; }','Thiếu kiểu (solid) nên viền không hiện','border = độ dày kiểu màu','Viết quy tắc cho p với border là 1px solid black.',{sel:'p',p:'border',v:['1pxsolidblack']},'p { border: 1px black; }'],
+['radius','Hộp và khoảng cách','border-radius','Bo tròn góc của thẻ.','div { border-radius: 10px; }','Viết round-corner','radius = bán kính','Viết quy tắc cho #tb với border-radius là 10px.',{sel:'#tb',p:'border-radius',v:['10px']},'#tb { round: 10px; }'],
+['shadow','Hộp và khoảng cách','box-shadow','Đổ bóng cho hộp: dịch ngang, dịch dọc, độ nhoè, màu.','div { box-shadow: 2px 2px 5px gray; }','Viết shadow thay cho box-shadow','box-shadow = bóng của hộp','Viết quy tắc cho #tb với box-shadow là 2px 2px 5px gray.',{sel:'#tb',p:'box-shadow',v:['2px2px5pxgray']},'#tb { shadow: 2px 2px 5px gray; }'],
+/* ----- Bố cục và hiển thị ----- */
+['disp','Bố cục và hiển thị','display','Kiểu hiển thị: block (khối), inline (nội dòng), none (ẩn), flex (bố cục linh hoạt).','li { display: inline; }','Nhầm display: none với visibility: hidden','display = cách hiển thị','Viết quy tắc cho li với display là inline.',{sel:'li',p:'display',v:['inline']},'li { display: line; }'],
+['opa','Bố cục và hiển thị','opacity','Độ trong suốt, từ 0 (trong suốt) đến 1 (rõ).','p { opacity: 0.5; }','Viết transparent: 50%','opacity = độ mờ','Viết quy tắc cho p với opacity là 0.5.',{sel:'p',p:'opacity',v:['0.5','.5']},'p { opacity: 50%; }'],
+['lst','Bố cục và hiển thị','list-style-type','Kiểu đầu dòng của danh sách: disc, circle, square, decimal, none.','ul { list-style-type: square; }','Viết list-type','list-style-type = kiểu đầu dòng','Viết quy tắc cho ul với list-style-type là square.',{sel:'ul',p:'list-style-type',v:['square']},'ul { list-type: square; }'],
+['pos','Bố cục và hiển thị','position','Cách định vị: static (mặc định), relative, absolute, fixed.','div { position: relative; }','Dùng absolute mà quên đặt vị trí top, left','position = định vị','Viết quy tắc cho #tb với position là relative.',{sel:'#tb',p:'position',v:['relative']},'#tb { positon: relative; }'],
+['ovf','Bố cục và hiển thị','overflow','Xử lí nội dung tràn khỏi hộp: visible, hidden, scroll, auto.','div { overflow: auto; }','Viết overflowing','overflow = tràn','Viết quy tắc cho #tb với overflow là hidden.',{sel:'#tb',p:'overflow',v:['hidden']},'#tb { overflow: hide; }'],
+['cur','Bố cục và hiển thị','cursor','Hình con trỏ chuột khi rê lên: pointer (bàn tay), default, text, not-allowed.','a { cursor: pointer; }','Viết cursor: hand','pointer = bàn tay','Viết quy tắc cho li với cursor là pointer.',{sel:'li',p:'cursor',v:['pointer']},'li { cursor: hand; }']
+];
+window.__p75D={H,C,PG,rx};
+})();
+(function(){
+if(window.MON==='dia'||!window.__p75D||typeof renderCard!=='function'||typeof LT==='undefined')return;
+const {H,C,PG}=window.__p75D;
+const AL=H.map(r=>({id:r[0],k:'h',nh:r[1],ten:r[2],ct:r[3],vd:r[4],loi:r[5],nho:r[6],task:r[7],ck:r[8],sai:r[9],st:r[10]||''}))
+  .concat(C.map(r=>({id:r[0],k:'c',nh:r[1],ten:r[2],ct:r[3],vd:r[4],loi:r[5],nho:r[6],task:r[7],ck:r[8],sai:r[9],st:''})));
+const BY={};AL.forEach(x=>BY[x.id]=x);
+const VAL={a:{href:'index.html'},img:{src:'logo.png'},form:{action:'gui.php',method:'post'},input:{type:'text',name:'ten'},label:{'label.for':'ten','input.id':'ten'},link:{rel:'stylesheet',href:'style.css'},button:{type:'submit'},attr:{class:'nhac',id:'tb'},textarea:{rows:'4'}};
+const DISP={ff:'Arial, sans-serif',border:'1px solid black',shadow:'2px 2px 5px gray'};
+const VOID=['br','hr','img','input','meta','link'];
+const e$=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const FGW=()=>{FG.web=FG.web||{g:{},k:{},seen:{},xu:0,date:''};const w=FG.web;w.g=w.g||{};w.k=w.k||{};w.seen=w.seen||{};if(w.date!==today()){w.date=today();w.xu=0}return w};
+const sv=()=>{try{fSave()}catch(e){}};
+const DAY=864e5,today0=()=>Math.floor(Date.now()/DAY);
+/* ================= bộ lọc an toàn cho khung xem trước ================= */
+const ALLOW='html head title body meta link style h1 h2 h3 h4 h5 h6 p br hr b strong i em span div a img ul ol li table thead tbody tr td th form input label textarea select option button'.split(' ');
+const ATTR='class id href src alt type name value rows cols for action method rel colspan rowspan placeholder required charset lang style checked'.split(' ');
+function cssSafe(c){return String(c||'').slice(0,4000).replace(/\/\*[\s\S]*?\*\//g,'').replace(/@[^{;]*[{;]/g,'').replace(/url\s*\(/gi,'x(').replace(/expression|behavior|javascript:|-moz-binding/gi,'x')}
+function scope(c,root){return cssSafe(c).replace(/(^|\})\s*([^{}]+)\{/g,(m,a,sel)=>a+sel.split(',').map(x=>{x=x.trim();return/^(html|body)$/i.test(x)?root:root+' '+x}).join(',')+'{')}
+function clean(code){const d=new DOMParser().parseFromString(String(code||'').slice(0,6000),'text/html'),styles=[...d.querySelectorAll('style')].map(s=>s.textContent);
+  const walk=n=>{[...n.childNodes].forEach(ch=>{if(ch.nodeType===1){const t=ch.tagName.toLowerCase();
+      if(!ALLOW.includes(t)||['style','link','meta','head','title','html','body'].includes(t)){if(['style','link','meta','title'].includes(t)){ch.remove();return}walk(ch);while(ch.firstChild)ch.parentNode.insertBefore(ch.firstChild,ch);ch.remove();return}
+      [...ch.attributes].forEach(a=>{const nm=a.name.toLowerCase();if(!ATTR.includes(nm)||nm.startsWith('on')){ch.removeAttribute(a.name);return}
+        if(nm==='href')ch.setAttribute('href','#');if(nm==='src'){ch.removeAttribute('src');ch.setAttribute('data-src',a.value)}
+        if(nm==='style')ch.setAttribute('style',cssSafe(a.value).replace(/position\s*:\s*fixed/gi,''))});
+      if(t==='a')ch.setAttribute('onclick','return false');
+      if(t==='img'){const al=ch.getAttribute('alt')||'ảnh';ch.replaceWith(Object.assign(document.createElement('span'),{className:'p75-img',textContent:'🖼 '+al}));return}
+      if(['input','textarea','select','button'].includes(t))ch.setAttribute('tabindex','-1');
+      walk(ch)}})};
+  walk(d.body);return{html:d.body.innerHTML,styles}}
+const ROOT='.p75-pg';
+function preview(html,css){const c=clean(html),st=c.styles.concat(css?[css]:[]).map(x=>scope(x,ROOT)).join('\n');
+  return`<div class="p75-web"><div class="p75-bar">Xem trước</div><div class="p75-pg">${c.html||'<i style="opacity:.5">(chưa có gì để hiện)</i>'}</div><style>${st}</style></div>`}
+/* ================= chấm ================= */
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+function chamHTML(code,it){const src=String(code||'');if(!src.trim())return{ok:0,msg:'Em chưa gõ gì.'};
+  const d=new DOMParser().parseFromString(src,'text/html'),val=VAL[it.id]||{};
+  for(const c of it.ck){const tg=c.tag,opens=(src.match(new RegExp('<'+tg+'[\\s>/]','gi'))||[]).length,alt=c.or?(src.match(new RegExp('<'+c.or+'[\\s>/]','gi'))||[]).length:0;
+    if(opens+alt<(c.n||1))return{ok:0,msg:(c.n>1?`Cần ít nhất ${c.n} thẻ <${tg}>`:`Chưa có thẻ <${tg}>`)+(c.or?` (hoặc <${c.or}>)`:'')+'.'};
+    const closes=(src.match(new RegExp('</'+tg+'\\s*>','gi'))||[]).length;
+    if(VOID.includes(tg)){if(closes)return{ok:0,msg:`<${tg}> là thẻ rỗng, không có thẻ đóng </${tg}>.`}}
+    else{const cl2=c.or?(src.match(new RegExp('</'+c.or+'\\s*>','gi'))||[]).length:0;if(closes+cl2<opens+alt)return{ok:0,msg:`Thiếu thẻ đóng </${tg}>${c.or?' (hoặc </'+c.or+'>)':''}.`}};
+    const els=[...d.querySelectorAll(tg+(c.or?','+c.or:''))];
+    if(c.in&&!els.some(e=>e.parentElement&&e.parentElement.closest(c.in)))return{ok:0,msg:`Thẻ <${tg}> phải nằm bên trong <${c.in}>.`};
+    if(c.txt&&!els.some(e=>e.textContent.trim()))return{ok:0,msg:`Thẻ <${tg}> chưa có chữ bên trong.`};
+    if(c.attr){const exp=val[tg+'.'+c.attr]||val[c.attr];const has=els.filter(e=>e.hasAttribute(c.attr));
+      if(!has.length)return{ok:0,msg:`Thẻ <${tg}> thiếu thuộc tính ${c.attr}.`};
+      if(exp&&!has.some(e=>e.getAttribute(c.attr).trim().toLowerCase()===exp))return{ok:0,msg:`Thuộc tính ${c.attr} của <${tg}> cần có giá trị "${exp}".`};
+      if(!new RegExp(c.attr+'\\s*=\\s*["\']').test(src)&&c.attr!=='required')return{ok:0,msg:`Giá trị của ${c.attr} nên đặt trong dấu ngoặc kép.`}}}
+  return{ok:1,msg:'Đúng rồi! Mã HTML của em đạt yêu cầu.'}}
+function parseCss(css){const out=[];String(css||'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>{const decl={};body.split(';').forEach(p=>{const i=p.indexOf(':');if(i>0){const k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim();if(k)decl[k]=v}});out.push({sel:sel.trim().replace(/\s+/g,' ').replace(/\s*,\s*/g,',').toLowerCase(),decl,raw:body})});return out}
+const nv=s=>String(s).toLowerCase().replace(/["'\s]/g,'');
+function chamCSS(css,it){const src=String(css||'');if(!src.trim())return{ok:0,msg:'Em chưa gõ gì.'};
+  if(!/[{]/.test(src)||!/[}]/.test(src))return{ok:0,msg:'Thiếu dấu { } bao khối khai báo.'};
+  const c=it.ck,rules=parseCss(src),want=c.sel.toLowerCase();
+  const rs=rules.filter(r=>r.sel.split(',').includes(want));
+  if(!rs.length){const near=rules.find(r=>r.sel.replace(/^[.#]/,'')===want.replace(/^[.#]/,''));
+    return{ok:0,msg:near?`Bộ chọn chưa đúng: cần viết "${c.sel}" (kiểm tra dấu . hoặc #).`:`Chưa có quy tắc cho bộ chọn "${c.sel}".`}}
+  for(const r of rs){if(r.decl[c.p]===undefined)continue;const v=nv(r.decl[c.p]);
+    if(c.v.some(x=>nv(x)===v))return{ok:1,msg:'Đúng rồi! Quy tắc CSS của em đạt yêu cầu.'};
+    return{ok:0,msg:`Thuộc tính ${c.p} có rồi nhưng giá trị chưa đúng (đề yêu cầu: ${DISP[it.id]||c.v[0]}).`}}
+  const keys=[].concat(...rs.map(r=>Object.keys(r.decl))),close=keys.find(k=>lev(k,c.p)<=3&&k!==c.p);
+  if(close)return{ok:0,msg:`Tên thuộc tính "${close}" chưa đúng chính tả. Gợi ý: ${c.p}.`};
+  if(rs.some(r=>/=/.test(r.raw)&&!/:/.test(r.raw)))return{ok:0,msg:'Giữa thuộc tính và giá trị dùng dấu hai chấm :, không dùng dấu =.'};
+  return{ok:0,msg:`Quy tắc chưa có thuộc tính ${c.p}.`}}
+const cham=(it,code)=>it.k==='h'?chamHTML(code,it):chamCSS(code,it);
+const hintOf=it=>it.k==='h'?'Cần: '+it.ck.map(c=>`<${c.tag}>${c.n>1?' ×'+c.n:''}${c.attr?' có '+c.attr:''}${c.in?' trong <'+c.in+'>':''}`).join(', '):`Bộ chọn ${it.ck.sel}, thuộc tính ${it.ck.p}, giá trị ${DISP[it.id]||it.ck.v[0]}.`;
+function genHTML(it){const val=VAL[it.id]||{},seen={},ck=[];it.ck.forEach(c=>{const k=c.tag+'|'+(c.in||'');if(!seen[k]){seen[k]=Object.assign({},c);ck.push(seen[k])}else if(c.attr)seen[k].attr2=1});
+  const at=tg=>{const a={};it.ck.filter(c=>c.tag===tg&&c.attr).forEach(c=>{a[c.attr]=val[tg+'.'+c.attr]||val[c.attr]||'x'});return Object.keys(a).map(k=>` ${k}="${a[k]}"`).join('')};
+  const rd=(c,ind)=>{const n=c.n||1,kids=ck.filter(k=>k.in===c.tag&&k!==c),tg=c.tag;let s='';for(let i=0;i<n;i++){if(VOID.includes(tg)){s+=`${ind}<${tg}${at(tg)}>\n`;continue}
+    const inner=kids.map(k=>rd(k,ind+'  ')).join('');s+=inner?`${ind}<${tg}${at(tg)}>${c.txt?'Nội dung':''}\n${inner}${ind}</${tg}>\n`:`${ind}<${tg}${at(tg)}>${c.txt?'Nội dung':''}</${tg}>\n`}return s};
+  return ck.filter(c=>!c.in||!ck.some(k=>k.tag===c.in)).map(c=>c.in&&!ck.some(k=>k.tag===c.in)?`<${c.in}>\n${rd(c,'  ')}</${c.in}>\n`:rd(c,'')).join('').trim()}
+const solOf=it=>it.k==='h'?genHTML(it):`${it.ck.sel} { ${it.ck.p}: ${DISP[it.id]||it.ck.v[0]}; }`;
+window.__p75={AL,BY,cham,clean,preview,parseCss,genHTML,solOf};
+/* ================= giao diện ================= */
+const st=document.createElement('style');st.textContent=`
+#p75 .topics-in{max-width:880px}.p75-tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.p75-tabs button{flex:1;min-width:92px}
+.p75-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.p75-chips button{font:700 12.5px inherit;font-family:inherit;border:1.5px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 10px;cursor:pointer}.p75-chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#p75 input.p75-q{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;margin:4px 0}
+.p75-card{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px;margin:8px 0}.p75-card h4{margin:0 0 4px;font:800 16px var(--display,inherit)}.p75-card h4 code{font:800 16px ui-monospace,Menlo,monospace}
+.p75-card p{margin:4px 0;font-size:14px;line-height:1.45}.p75-code{display:block;background:#12182f;color:#dfe7ff;border-radius:10px;padding:8px 10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto;margin:6px 0}
+.p75-loi{color:#b3261e}.p75-nho{color:#0b6e4f}.p75-ok{color:#0b6e4f;font-weight:800}.p75-no{color:#b3261e;font-weight:800}.p75-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.p75-ed{width:100%;box-sizing:border-box;min-height:150px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border-radius:10px;border:2px solid var(--line);background:#12182f;color:#dfe7ff;resize:vertical}
+.p75-keys{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.p75-keys button{min-width:38px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font:700 15px ui-monospace,Menlo,monospace;cursor:pointer}
+.p75-web{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#222;margin:8px 0}.p75-bar{padding:5px 10px;background:#e9edf3;font-size:12px;color:#445}
+.p75-pg{padding:10px 14px;font:15px/1.4 Georgia,serif;min-height:60px;contain:layout paint}.p75-pg h1{font-size:24px;margin:6px 0}.p75-pg h2{font-size:19px;margin:6px 0}.p75-pg p{margin:6px 0}.p75-pg ul,.p75-pg ol{margin:6px 0;padding-left:22px}.p75-pg table{border-collapse:collapse}.p75-pg td,.p75-pg th{border:1px solid #999;padding:3px 7px}.p75-pg th{background:#eee}.p75-img{display:inline-block;background:#e4ecff;border:1px dashed #6a8;padding:3px 8px;border-radius:6px;font-size:13px}
+.p75-pg input,.p75-pg textarea,.p75-pg select,.p75-pg button{font:14px inherit;pointer-events:none}
+.p75-msg{margin:8px 0;padding:8px 10px;border-radius:10px;font-weight:700}.p75-msg.ok{background:#e6f6ee;color:#0b6e4f}.p75-msg.no{background:#fdeceb;color:#a32622}
+.p75-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.p75-gl button{border:1.5px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;padding:8px;text-align:left;cursor:pointer;font:inherit;font-size:13px}.p75-gl button.done{border-color:#0b6e4f;background:#e6f6ee;color:#0b6e4f}
+.p75-opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:15px;cursor:pointer}.p75-opt.good{border-color:#0b6e4f;background:#e6f6ee}.p75-opt.bad{border-color:#b3261e;background:#fdeceb}`;document.head.appendChild(st);
+document.body.insertAdjacentHTML('beforeend',`<div class="topics" id="p75" hidden role="dialog" aria-modal="true" aria-labelledby="p75T"><div class="topics-in"><div class="menu-top"><div><p class="crumb">Tin học 12 · lập trình web</p><h2 id="p75T">Phòng Web · HTML và CSS</h2></div><button class="btn" id="p75X" type="button">Đóng</button></div><div class="p75-tabs" id="p75Tabs"></div><div id="p75B"></div></div></div>`);
+const EL=document.getElementById('p75'),B=document.getElementById('p75B'),TB=document.getElementById('p75Tabs');
+let S={tab:'so',nh:'Tất cả',q:'',cur:null,tries:0,fc:null};
+document.getElementById('p75X').onclick=()=>{EL.hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!EL.hidden){e.stopImmediatePropagation();if(S.cur){S.cur=null;go()}else EL.hidden=true}},true);
+function open(tab,id){S.tab=tab||S.tab;S.cur=id||null;S.tries=0;EL.hidden=false;go();try{EL.querySelector('.topics-in').scrollTop=0}catch(e){}}
+window.p75Open=open;
+function tabs(){const w=FGW(),dn=Object.keys(w.g).length,due=dueList().length;
+  TB.innerHTML=[['so','Sổ tay'],['go','Luyện gõ mã ('+dn+'/'+AL.length+')'],['nho','Thẻ nhớ'+(due?' · '+due+' đến hạn':'')]].map(([k,l])=>`<button type="button" class="btn ${S.tab===k?'primary':''}" data-t="${k}">${l}</button>`).join('');
+  TB.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;S.fc=null;go()})}
+function go(){tabs();(S.tab==='so'?soTay:S.tab==='go'?luyenGo:theNho)()}
+/* ---- Sổ tay ---- */
+const NHS=['Tất cả'].concat([...new Set(AL.map(x=>(x.k==='h'?'HTML · ':'CSS · ')+x.nh))]);
+function soTay(){const w=FGW(),q=S.q.trim().toLowerCase();
+  const L=AL.filter(x=>(S.nh==='Tất cả'||((x.k==='h'?'HTML · ':'CSS · ')+x.nh)===S.nh)&&(!q||(x.ten+' '+x.ct+' '+x.vd).toLowerCase().includes(q)));
+  B.innerHTML=`<input class="p75-q" id="p75s" type="search" placeholder="Tìm thẻ hoặc thuộc tính (vd: margin, table, href)" value="${e$(S.q)}"><div class="p75-chips">${NHS.map(n=>`<button type="button" class="${S.nh===n?'on':''}" data-n="${e$(n)}">${e$(n)}</button>`).join('')}</div>`+
+   (L.length?L.map(x=>`<div class="p75-card" data-id="${x.id}"><h4><code>${e$(x.ten)}</code> ${w.g[x.id]?'<span class="p75-ok">✓ đã gõ đúng</span>':''}</h4><p>${e$(x.ct)}</p><code class="p75-code">${e$(x.vd)}</code><p class="p75-loi"><b>Lỗi hay gặp:</b> ${e$(x.loi)}</p><p class="p75-nho"><b>Mẹo nhớ:</b> ${e$(x.nho)}</p><div class="p75-row"><button type="button" class="btn small" data-g="${x.id}">Thử gõ</button></div></div>`).join(''):'<p>Không tìm thấy mục nào.</p>');
+  const s=document.getElementById('p75s');s.oninput=()=>{S.q=s.value;const p=s.selectionStart;soTay();const n=document.getElementById('p75s');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  B.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.nh=b.dataset.n;soTay()});B.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.tab='go';S.cur=b.dataset.g;S.tries=0;go()})}
+/* ---- Luyện gõ ---- */
+function luyenGo(){if(S.cur)return gõ(BY[S.cur]);const w=FGW();
+  B.innerHTML=`<p class="p75-note">Gõ mã theo đề, xem kết quả ngay bên dưới, bấm Kiểm tra để chấm. Có ${AL.filter(x=>x.k==='h').length} bài HTML và ${AL.filter(x=>x.k==='c').length} bài CSS.</p>`+[['h','HTML'],['c','CSS']].map(([k,l])=>`<h3>${l}</h3><div class="p75-gl">${AL.filter(x=>x.k===k).map(x=>`<button type="button" class="${w.g[x.id]?'done':''}" data-g="${x.id}"><b>${e$(x.ten)}</b><br><small>${w.g[x.id]?'✓ đã đạt':e$(x.nh)}</small></button>`).join('')}</div>`).join('');
+  B.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.g;S.tries=0;go()})}
+function gõ(it){const w=FGW(),isH=it.k==='h';
+  B.innerHTML=`<p><button type="button" class="btn small" id="p75Back">← Danh sách bài</button></p><div class="p75-card"><h4><code>${e$(it.ten)}</code></h4><p><b>Đề:</b> ${e$(it.task)}</p>${isH?'':`<p><small>Trang mẫu đã có sẵn: tiêu đề h1, đoạn p (class "nhac", id "tb"), danh sách ul có 2 li. Em chỉ viết CSS.</small></p>`}</div>
+  <textarea class="p75-ed" id="p75E" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Khung gõ mã">${e$(isH?it.st:'')}</textarea>
+  <div class="p75-keys">${['<','>','/','"','=','{','}',':',';','#','.','*','Tab'].map(k=>`<button type="button" data-k="${e$(k)}" aria-label="chèn ${e$(k)}">${e$(k)}</button>`).join('')}</div>
+  <div class="p75-row"><button type="button" class="btn primary" id="p75C">Kiểm tra</button><button type="button" class="btn small" id="p75H">Gợi ý</button><button type="button" class="btn small" id="p75M" hidden>Xem mẫu</button></div><div id="p75R"></div><div id="p75P"></div>`;
+  const E=document.getElementById('p75E'),R=document.getElementById('p75R'),Pv=document.getElementById('p75P');
+  const draw=()=>{Pv.innerHTML=isH?preview(E.value,''):preview(PG,E.value)};draw();E.oninput=draw;
+  B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k==='Tab'?'  ':b.dataset.k,p=E.selectionStart;E.setRangeText(k,p,E.selectionEnd,'end');E.focus();draw()});
+  E.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();E.setRangeText('  ',E.selectionStart,E.selectionEnd,'end');draw()}});
+  document.getElementById('p75Back').onclick=()=>{S.cur=null;go()};
+  document.getElementById('p75H').onclick=()=>{R.innerHTML=`<div class="p75-msg ok">Gợi ý: ${e$(hintOf(it))}</div>`};
+  document.getElementById('p75M').onclick=()=>{R.innerHTML=`<div class="p75-msg ok">Mẫu tham khảo:<code class="p75-code">${e$(solOf(it))}</code></div>`};
+  document.getElementById('p75C').onclick=()=>{const r=cham(it,E.value);
+    if(r.ok){let extra='';if(!w.g[it.id]){w.g[it.id]=today();if(w.xu<8){w.xu++;FG.stone=(FG.stone||0)+1;extra=' +1 Xu Vàng'}try{chime(5)}catch(e){}sv();tabs()}R.innerHTML=`<div class="p75-msg ok">${r.msg}${extra}</div><div class="p75-row"><button type="button" class="btn small primary" id="p75N">Bài tiếp theo</button></div>`;
+      document.getElementById('p75N').onclick=()=>{const i=AL.indexOf(it),nx=AL.slice(i+1).concat(AL).find(x=>!w.g[x.id])||AL[(i+1)%AL.length];S.cur=nx.id;S.tries=0;go()}}
+    else{S.tries++;try{SND.no()}catch(e){}R.innerHTML=`<div class="p75-msg no">${e$(r.msg)}</div>`;if(S.tries>=2)document.getElementById('p75M').hidden=false}};}
+/* ---- Thẻ nhớ (lặp lại ngắt quãng) ---- */
+const GAP=[0,1,2,4,7,14];
+function dueList(){const w=FGW(),t=today0();return AL.filter(x=>{const k=w.k[x.id];return !k||k.d<=t})}
+function mutate(v,k){const a=[v.slice(0,-1),v.replace(': ',' = ').replace(/"/g,''),v.replace(/<(\w+)/,'<$1 ').replace('>',''),v.replace(/;/g,'')];return a.map(x=>x.trim()).filter((x,i,ar)=>x&&x!==v&&ar.indexOf(x)===i)}
+function mkCard(it){const w=FGW(),pool=AL.filter(x=>x.k===it.k&&x.id!==it.id);const near=pool.filter(x=>x.nh===it.nh),far=pool.filter(x=>x.nh!==it.nh);
+  const pick=n=>{const a=near.slice().sort(()=>Math.random()-.5).concat(far.slice().sort(()=>Math.random()-.5));return a.slice(0,n)};
+  const kinds=['ten2ct','ct2ten'];if(it.sai&&!/\.\.\./.test(it.vd))kinds.push('dung');const kd=kinds[Math.floor(Math.random()*kinds.length)];
+  const sh=a=>a.sort(()=>Math.random()-.5);
+  if(kd==='ten2ct'){const o=sh([it].concat(pick(3)));return{it,q:`<b>${e$(it.ten)}</b> dùng để làm gì?`,o:o.map(x=>x.ct),a:o.indexOf(it)}}
+  if(kd==='ct2ten'){const o=sh([it].concat(pick(3)));return{it,q:`${it.k==='h'?'Thẻ':'Thuộc tính'} nào: <i>${e$(it.ct)}</i>`,o:o.map(x=>x.ten),a:o.indexOf(it)}}
+  const wrong=[it.sai].concat(mutate(it.vd)).slice(0,3),o=sh([it.vd].concat(wrong));return{it,q:`Dòng mã nào của <b>${e$(it.ten)}</b> viết ĐÚNG?`,o,a:o.indexOf(it.vd),code:1}}
+function theNho(){const w=FGW();
+  if(!S.fc){const due=dueList().sort((a,b)=>((w.k[a.id]||{b:-1}).b)-((w.k[b.id]||{b:-1}).b)).slice(0,10);
+    if(!due.length){B.innerHTML=`<div class="p75-card"><h4>Hôm nay em đã ôn hết thẻ đến hạn</h4><p>Thẻ nhớ ôn theo cách lặp lại ngắt quãng: đúng thì lần sau hỏi cách xa hơn (1, 2, 4, 7, 14 ngày), sai thì hỏi lại ngay. Quay lại vào ngày mai nhé, hoặc luyện gõ mã.</p><p>Đã ghi nhớ vững (hộp 4 trở lên): <b>${AL.filter(x=>(w.k[x.id]||{b:0}).b>=4).length}/${AL.length}</b> thẻ.</p></div>`;return}
+    S.fc={L:due,i:0,ok:0,card:null,ans:false}}
+  const f=S.fc;if(f.i>=f.L.length){B.innerHTML=`<div class="p75-card"><h4>Xong lượt ôn!</h4><p>Đúng <b>${f.ok}/${f.L.length}</b> thẻ. Thẻ sai sẽ được hỏi lại sớm hơn.</p><div class="p75-row"><button type="button" class="btn primary" id="p75Again">Ôn tiếp</button></div></div>`;document.getElementById('p75Again').onclick=()=>{S.fc=null;go()};return}
+  if(!f.card)f.card=mkCard(f.L[f.i]);const c=f.card;
+  B.innerHTML=`<p class="p75-note">Thẻ ${f.i+1}/${f.L.length}</p><div class="p75-card"><h4>${c.q}</h4>${c.o.map((t,i)=>`<button type="button" class="p75-opt" data-i="${i}">${c.code?`<code>${e$(t)}</code>`:e$(t)}</button>`).join('')}<div id="p75F"></div></div>`;
+  B.querySelectorAll('.p75-opt').forEach(b=>b.onclick=()=>{if(f.ans)return;f.ans=true;const i=+b.dataset.i,ok=i===c.a,k=w.k[c.it.id]||{b:0,d:0};
+    B.querySelectorAll('.p75-opt').forEach((x,j)=>x.classList.add(j===c.a?'good':j===i?'bad':'x'));
+    k.b=ok?Math.min(5,(k.b||0)+1):0;k.d=today0()+GAP[k.b];w.k[c.it.id]=k;if(ok)f.ok++;sv();try{ok?SND.ok():SND.no()}catch(e){}
+    document.getElementById('p75F').innerHTML=`<div class="p75-msg ${ok?'ok':'no'}">${ok?'Đúng!':'Chưa đúng.'} ${e$(c.it.ten)}: ${e$(c.it.ct)}<br><small>Mẹo nhớ: ${e$(c.it.nho)}</small></div><div class="p75-row"><button type="button" class="btn primary" id="p75Nx">Tiếp</button></div>`;
+    document.getElementById('p75Nx').onclick=()=>{f.i++;f.card=null;f.ans=false;tabs();theNho()}})}
+/* ================= lối vào ================= */
+const _ll=ltList;ltList=function(){const r=_ll.apply(this,arguments);try{if(!ltBody.querySelector('#p75Ent')){ltBody.insertAdjacentHTML('afterbegin',`<button type="button" class="lt-entry" id="p75Ent"><b>Phòng Web · Sổ tay HTML và CSS</b><span>${AL.filter(x=>x.k==='h').length} thẻ HTML, ${AL.filter(x=>x.k==='c').length} thuộc tính CSS: tra cứu, gõ mã xem kết quả ngay, thẻ nhớ.</span></button>`);document.getElementById('p75Ent').onclick=()=>open('so')}}catch(e){}return r};
+const _rt=renderTopicCards;renderTopicCards=function(){_rt.apply(this,arguments);try{const w=document.querySelector('#tcards .nh-wrap');if(w&&!w.querySelector('#p75Ent2')){const n=w.querySelector('.nh-note');(n||w).insertAdjacentHTML(n?'beforebegin':'beforeend','<button type="button" class="btn" id="p75Ent2" style="margin:8px 0">Mở Phòng Web: sổ tay thẻ HTML và thuộc tính CSS</button>');document.getElementById('p75Ent2').onclick=()=>{closeTopics();open('so')}}}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#p75Ent');if(b&&ltEl&&!ltEl.hidden){}});
+/* ================= quy trình Phòng Kỹ Năng (nhóm H) ================= */
+const P=(ids)=>ids.map(i=>BY[i]);
+const mk=(id,name,book,ids,build,fixIdx,chal)=>{const its=P(ids),vdw=its.slice(0,5);
+  const fixLines=its.slice(0,4).map(x=>x.vd),bad=fixIdx,opts={},ans={};
+  bad.forEach(i=>{const x=its[i],o=[x.vd,x.sai].concat(mutate(x.vd)).filter((v,j,a)=>v&&a.indexOf(v)===j).slice(0,3);const right=o[0];const sh=o.slice().sort((a,b)=>a.length%3-b.length%3||a.localeCompare(b));opts[i]=sh;ans[i]=sh.indexOf(right);fixLines[i]=x.sai});
+  const isH=its[0].k==='h';
+  LT[id]={name,book,watch:vdw.map(x=>({cap:`${x.ten}: ${x.ct}`,v:()=>codeHTML([x.vd])+(x.k==='h'&&!/\.\.\./.test(x.vd)?preview(x.vd,''):x.k==='c'?preview(PG,x.vd):'')})),
+   build:{kind:'order',items:build,prompt:isH&&its[0].k==='h'?'Xếp các dòng thành một đoạn mã đúng.':'Xếp các dòng thành đoạn mã CSS đúng thứ tự.',live:o=>isH?preview(o.join('\n'),''):preview(PG,o.join('\n'))},
+   fix:{kind:'pick',lines:fixLines,bad,opts,ans,prompt:'Có dòng mã viết sai. Chạm dòng sai rồi chọn cách sửa.'},
+   chal}};
+const B1=['<html>','  <head>','    <title>Trang của em</title>','  </head>','  <body>','    <h1>Tin học 12</h1>','    <p>Ôn HTML và CSS</p>','  </body>','</html>'];
+const B2=['<body>','  <a href="index.html">Trang chủ</a>','  <img src="logo.png" alt="Logo">','  <ul>','    <li>HTML</li>','    <li>CSS</li>','  </ul>','</body>'];
+const B3=['<form action="gui.php" method="post">','  <label for="ten">Họ tên</label>','  <input type="text" id="ten" name="ten">','  <button type="submit">Gửi</button>','</form>'];
+const B4=['h1 {','  color: teal;','  font-size: 28px;','  text-align: center;','}'];
+const B5=['#tb {','  width: 200px;','  padding: 8px;','  border: 1px solid black;','  margin: 10px;','}'];
+const B6=['* { margin: 0; }','ul li { color: navy; }','.nhac { color: green; }','#tb { color: red; }'];
+const bucket=(g,items,pr)=>({kind:'bucket',groups:g,take:6,items,prompt:pr});
+mk('QT-H-01','Khung trang và văn bản','Tin 12 · HTML cơ bản',['title','h1','p','br','b'],B1,[1,2],bucket(['Thẻ rỗng (không thẻ đóng)','Thẻ có thẻ đóng'],[['<br>',0],['<hr>',0],['<img>',0],['<input>',0],['<p>',1],['<h1>',1],['<div>',1],['<b>',1],['<title>',1],['<a>',1]],'Phân loại thẻ: thẻ rỗng hay thẻ có thẻ đóng.'));
+mk('QT-H-02','Liên kết, ảnh, danh sách','Tin 12 · HTML cơ bản',['a','img','ul','li','ol'],B2,[0,1],bucket(['Dùng href','Dùng src','Dùng alt'],[['<a> (đích liên kết)',0],['<link> (tệp CSS)',0],['<img> (đường dẫn ảnh)',1],['<script> (tệp mã)',1],['<img> (chữ thay thế)',2]].concat([['<a> (địa chỉ trang khác)',0],['<img> (tệp ảnh nguồn)',1]]),'Mỗi mô tả dùng thuộc tính nào: href, src hay alt?'));
+mk('QT-H-03','Bảng và biểu mẫu','Tin 12 · HTML bảng, biểu mẫu',['table','td','form','input','label'],B3,[1,2],bucket(['Thuộc về bảng','Thuộc về biểu mẫu'],[['<table>',0],['<tr>',0],['<td>',0],['<th>',0],['<form>',1],['<input>',1],['<label>',1],['<textarea>',1],['<select>',1],['<button>',1]],'Thẻ này dùng cho bảng hay biểu mẫu?'));
+mk('QT-H-04','CSS: cú pháp, màu và chữ','Tin 12 · CSS cơ bản',['qt','color','fs','ta','fw'],B4,[1,2],bucket(['Về màu sắc','Về chữ và căn lề'],[['color',0],['background-color',0],['opacity',0],['font-size',1],['font-weight',1],['text-align',1],['font-family',1],['line-height',1]],'Thuộc tính này thuộc nhóm màu sắc hay nhóm chữ và căn lề?'));
+mk('QT-H-05','CSS: hộp và khoảng cách','Tin 12 · CSS mô hình hộp',['wh','margin','padding','border','radius'],B5,[1,2],bucket(['Lề ngoài (margin)','Đệm trong (padding)','Viền (border)'],[['Khoảng cách giữa hộp và hộp khác',0],['Khoảng cách giữa chữ và viền',1],['Đường bao quanh hộp',2],['Đẩy các thẻ ra xa nhau',0],['Làm hộp "thoáng" bên trong',1],['Bo tròn góc, đổi kiểu nét',2]],'Mô tả này nói về margin, padding hay border?'));
+mk('QT-H-06','CSS: bộ chọn và độ ưu tiên','Tin 12 · CSS bộ chọn',['bc','id','con','hov','sao'],B6,[1,2],bucket(['Chọn theo class (.)','Chọn theo id (#)','Chọn theo thẻ'],[['.nhac',0],['.khung',0],['.do',0],['#tb',1],['#menu',1],['#dau',1],['p',2],['li',2],['h1',2]],'Bộ chọn này là class, id hay tên thẻ?'));
+LT_ALL.push(['H','Thẻ HTML và thuộc tính CSS',[['QT-H-01','Khung trang và văn bản','12'],['QT-H-02','Liên kết, ảnh, danh sách','12'],['QT-H-03','Bảng và biểu mẫu','12'],['QT-H-04','CSS: cú pháp, màu và chữ','12'],['QT-H-05','CSS: hộp và khoảng cách','12'],['QT-H-06','CSS: bộ chọn và độ ưu tiên','12']]]);
+/* căn phòng cho nhóm H (màn hình máy tính, bảng màu, hộp) */
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)};
+window.__tinX={MAU:{H:['#eaf1ff','#d0e0ff','#2f6fe0']},TEN:{H:'Phòng lập trình web'},DO:{H:[
+ (c,x,fy,S,t)=>{c.fillStyle='#7a5a3a';c.fillRect(x-50*S,fy-34*S,100*S,6*S);c.fillRect(x-44*S,fy-28*S,6*S,28*S);c.fillRect(x+38*S,fy-28*S,6*S,28*S);c.fillStyle='#2a2f45';rr(c,x-34*S,fy-84*S,68*S,48*S,5*S);c.fill();c.fillStyle='#12182f';c.fillRect(x-30*S,fy-80*S,60*S,38*S);c.fillStyle='#7ec0ff';c.font=`700 ${12*S}px ui-monospace,monospace`;c.textAlign='center';c.fillText('</>',x,fy-56*S);c.fillStyle='#6ccf7a';c.fillRect(x-24*S,fy-50*S,(20+Math.sin(t*2)*6)*S,3*S)},
+ (c,x,fy,S,t)=>{c.fillStyle='#fff';c.strokeStyle='#8a6340';c.lineWidth=3;rr(c,x-28*S,fy-96*S,56*S,66*S,8*S);c.fill();c.stroke();['#e5484d','#f5a524','#30a46c','#3b82f6'].forEach((k,i)=>{c.fillStyle=k;c.beginPath();c.arc(x-12*S+(i%2)*24*S,fy-76*S+Math.floor(i/2)*22*S,8*S,0,7);c.fill()})},
+ (c,x,fy,S,t)=>{c.strokeStyle='#2f6fe0';c.lineWidth=3;c.setLineDash([6,4]);c.strokeRect(x-32*S,fy-86*S,64*S,56*S);c.setLineDash([]);c.fillStyle='#bfe0ff';c.fillRect(x-20*S,fy-74*S,40*S,32*S);c.fillStyle='#2f6fe0';c.font=`700 ${9*S}px system-ui`;c.textAlign='center';c.fillText('margin',x,fy-92*S);c.fillText('padding',x,fy-56*S)}]}};
+/* ================= câu hỏi mới cho chủ đề HTML và CSS ================= */
+(function(){if(window.__p75Q)return;window.__p75Q=1;
+  const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h};
+  const mc=(code,it,kind,prompt,opts,right)=>{const idx=hs(code)%opts.length,o=opts.filter(x=>x!==right);o.splice(idx,0,right);return{npc:'robo',hint:it.nho,explain:`${it.ten}: ${it.ct}`+(it.loi?` Lỗi hay gặp: ${it.loi}.`:''),code,w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'choice',kind,prompt,options:o,answer:o.indexOf(right)}};
+  const out={h:[],c:[]};
+  AL.forEach(it=>{const pool=AL.filter(x=>x.k===it.k&&x.id!==it.id),near=pool.filter(x=>x.nh===it.nh),far=pool.filter(x=>x.nh!==it.nh);
+    const d=near.concat(far).slice(0,3);const noun=it.k==='h'?'Thẻ HTML nào':'Thuộc tính CSS nào';
+    out[it.k].push(mc('WEB-A-'+it.id,it,'Tin 12 · '+(it.k==='h'?'HTML':'CSS'),`${noun} ${it.ct.charAt(0).toLowerCase()+it.ct.slice(1).replace(/\.$/,'')}?`,[it.ten].concat(d.map(x=>x.ten)),it.ten));
+    if(it.sai&&!/\.\.\./.test(it.vd)){const w=[it.sai].concat(mutate(it.vd)).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);if(w.length>=2)out[it.k].push(mc('WEB-B-'+it.id,it,'Tin 12 · '+(it.k==='h'?'HTML':'CSS'),`Dòng mã nào của <b>${e$(it.ten)}</b> viết ĐÚNG?`,[it.vd].concat(w),it.vd))}});
+  /* Đúng/Sai: mỗi nhóm lấy 4 ý (2 đúng, 2 sai ghép nhầm) */
+  const groups={};AL.forEach(it=>{(groups[it.k+'|'+it.nh]=groups[it.k+'|'+it.nh]||[]).push(it)});
+  Object.keys(groups).forEach(g=>{const L=groups[g];if(L.length<4)return;const k=g[0],ts=L.slice(0,4),ch=[];
+    ts.forEach((it,i)=>{const true_=i%2===0,o=true_?it:ts[(i+1)%4];ch.push({id:'abcd'[i],label:`${'abcd'[i]}) ${it.ten} ${it.k==='h'?'dùng để':'cho biết'} ${o.ct.charAt(0).toLowerCase()+o.ct.slice(1).replace(/\.$/,'')}`,ans:true_?'t':'f'})});
+    out[k].push({npc:'robo',hint:'Đọc kĩ công dụng của từng thẻ hoặc thuộc tính.',explain:ts.map(x=>`${x.ten}: ${x.ct}`).join(' · '),code:'WEB-C-'+g.replace(/[^A-Za-z0-9]/g,''),w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'place',kind:`Đúng / Sai · Tin 12 · ${k==='h'?'HTML':'CSS'}`,cap:9,prompt:'Mỗi ý sau đúng hay sai?<br><b>Tô mỗi ý bằng màu Đúng hoặc Sai.</b>',targets:[{id:'t',label:'Đúng'},{id:'f',label:'Sai'}],chips:ch})});
+  const add=(k,list)=>{const T=TOPICS[k];if(!T||!T.pool)return;list.forEach(q=>{if(!T.pool.some(p=>p.code===q.code))T.pool.push(q)});T.alt=T.pool;if(T.qs)T.qs=T.pool.slice(0,10)};
+  add('nh-HTML',out.h);add('nh-CSS',out.c);window.__p75Q={h:out.h.length,c:out.c.length}})();
+})();
+
 </script>
 <style>
 .nh-grp>.tcard.p56-moved{margin-top:10px;grid-template-columns:96px 1fr;align-items:stretch}
@@ -9165,11 +9833,15 @@ body.p55-bi .sn-btn,body.p55-en .sn-btn,body.p55-bi .sn-en,body.p55-en .sn-en{di
 .p57-pg{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
 @media(max-width:640px){.p57-2{grid-template-columns:1fr}.p57-card{flex-direction:column;align-items:stretch}}
 
-.p58-c{margin:8px 0 2px;padding:8px 10px;border-radius:12px;border:2px solid var(--accent,#2a7de1);background:rgba(42,125,225,.08);text-align:center}
+.p58-c{margin:2px 0 10px;padding:6px 8px;border-radius:12px;border:2px solid var(--accent,#2a7de1);background:rgba(42,125,225,.08);text-align:center}
 .p58-ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:4px}
 .p58-ch button{min-width:44px;height:44px;border-radius:10px;border:2px solid rgba(128,128,128,.5);background:var(--surface,#fff);color:inherit;font:700 1.3rem system-ui,sans-serif;cursor:pointer}
 .p58-ch button.on{border-color:var(--accent,#2a7de1);box-shadow:0 0 0 3px rgba(42,125,225,.35);transform:translateY(-2px)}
 .p58-c small{opacity:.8}
+/* 30/11: nút Kiểm tra bị che ở màn nhỏ — .sheet là content-box nên cộng thêm lề trong (24px) làm đáy thẻ lố khỏi màn hình */
+body.kc-nho .sheet,body.kc-ipad .sheet{max-height:calc(100% - var(--scene-h,44vh) - 40px - env(safe-area-inset-bottom,0px))}
+.sheet{max-height:calc(100% - var(--scene-h,44vh) - 36px - env(safe-area-inset-bottom,0px))}
+body.kc-nho .sheet,body.kc-ipad .sheet{max-height:calc(100% - var(--scene-h,44vh) - 40px - env(safe-area-inset-bottom,0px))}
 
 .p59-earn{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(80,180,90,.14);border:1px solid rgba(80,180,90,.5)}
 .p59{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.55);display:flex;justify-content:center}
