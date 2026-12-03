@@ -9564,7 +9564,7 @@ const C=[
 ['fw','Màu và chữ','font-weight','Độ đậm của chữ: normal, bold hoặc 100 đến 900.','h1 { font-weight: bold; }','Viết font-bold','weight = cân nặng = độ đậm','Viết quy tắc cho li với độ đậm (font-weight) là bold.',{sel:'li',p:'font-weight',v:['bold','700']},'li { font-bold: bold; }'],
 ['fst','Màu và chữ','font-style','Kiểu chữ: normal hoặc italic (nghiêng).','p { font-style: italic; }','Viết font-style: slanted','style = kiểu; italic = nghiêng','Viết quy tắc cho p với kiểu chữ (font-style) là italic.',{sel:'p',p:'font-style',v:['italic']},'p { font-style: nghieng; }'],
 ['ta','Màu và chữ','text-align','Căn lề văn bản: left, center, right, justify.','h1 { text-align: center; }','Viết align hoặc text-align: middle','center = căn giữa','Viết quy tắc cho h1 với căn lề (text-align) là center.',{sel:'h1',p:'text-align',v:['center']},'h1 { text-align: middle; }'],
-['td','Màu và chữ','text-decoration','Gạch chân, gạch ngang hoặc bỏ gạch: underline, line-through, none.','a { text-decoration: none; }','Viết text-decoration: no','none = bỏ gạch chân liên kết','Viết quy tắc cho li với text-decoration là underline.',{sel:'li',p:'text-decoration',v:['underline']},'li { text-decorate: underline; }'],
+['tdec','Màu và chữ','text-decoration','Gạch chân, gạch ngang hoặc bỏ gạch: underline, line-through, none.','a { text-decoration: none; }','Viết text-decoration: no','none = bỏ gạch chân liên kết','Viết quy tắc cho li với text-decoration là underline.',{sel:'li',p:'text-decoration',v:['underline']},'li { text-decorate: underline; }'],
 ['tt','Màu và chữ','text-transform','Đổi kiểu chữ hoa thường: uppercase, lowercase, capitalize.','h1 { text-transform: uppercase; }','Viết text-case','uppercase = IN HOA','Viết quy tắc cho h1 với text-transform là uppercase.',{sel:'h1',p:'text-transform',v:['uppercase']},'h1 { text-transform: upper; }'],
 ['lh','Màu và chữ','line-height','Chiều cao dòng (khoảng cách giữa các dòng chữ).','p { line-height: 1.5; }','Viết line-spacing','line-height = cao một dòng','Viết quy tắc cho p với line-height là 1.5.',{sel:'p',p:'line-height',v:['1.5']},'p { line-spacing: 1.5; }'],
 /* ----- Hộp và khoảng cách ----- */
@@ -9745,7 +9745,7 @@ const mk=(id,name,book,ids,build,fixIdx,chal)=>{const its=P(ids),vdw=its.slice(0
   const fixLines=its.slice(0,4).map(x=>x.vd),bad=fixIdx,opts={},ans={};
   bad.forEach(i=>{const x=its[i],o=[x.vd,x.sai].concat(mutate(x.vd)).filter((v,j,a)=>v&&a.indexOf(v)===j).slice(0,3);const right=o[0];const sh=o.slice().sort((a,b)=>a.length%3-b.length%3||a.localeCompare(b));opts[i]=sh;ans[i]=sh.indexOf(right);fixLines[i]=x.sai});
   const isH=its[0].k==='h';
-  LT[id]={name,book,watch:vdw.map(x=>({cap:`${x.ten}: ${x.ct}`,v:()=>codeHTML([x.vd])+(x.k==='h'&&!/\.\.\./.test(x.vd)?preview(x.vd,''):x.k==='c'?preview(PG,x.vd):'')})),
+  LT[id]={name,book,watch:vdw.map(x=>({cap:e$(x.ten+": "+x.ct),v:()=>codeHTML([x.vd])+(x.k==='h'&&!/\.\.\./.test(x.vd)?preview(x.vd,''):x.k==='c'?preview(PG,x.vd):'')})),
    build:{kind:'order',items:build,prompt:isH&&its[0].k==='h'?'Xếp các dòng thành một đoạn mã đúng.':'Xếp các dòng thành đoạn mã CSS đúng thứ tự.',live:o=>isH?preview(o.join('\n'),''):preview(PG,o.join('\n'))},
    fix:{kind:'pick',lines:fixLines,bad,opts,ans,prompt:'Có dòng mã viết sai. Chạm dòng sai rồi chọn cách sửa.'},
    chal}};
@@ -9772,17 +9772,17 @@ window.__tinX={MAU:{H:['#eaf1ff','#d0e0ff','#2f6fe0']},TEN:{H:'Phòng lập trì
 /* ================= câu hỏi mới cho chủ đề HTML và CSS ================= */
 (function(){if(window.__p75Q)return;window.__p75Q=1;
   const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h};
-  const mc=(code,it,kind,prompt,opts,right)=>{const idx=hs(code)%opts.length,o=opts.filter(x=>x!==right);o.splice(idx,0,right);return{npc:'robo',hint:it.nho,explain:`${it.ten}: ${it.ct}`+(it.loi?` Lỗi hay gặp: ${it.loi}.`:''),code,w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'choice',kind,prompt,options:o,answer:o.indexOf(right)}};
+  const mc=(code,it,kind,prompt,opts,right)=>{const idx=hs(code)%opts.length,o=opts.filter(x=>x!==right);o.splice(idx,0,right);return{npc:'robo',hint:e$(it.nho),explain:e$(`${it.ten}: ${it.ct}`+(it.loi?` Lỗi hay gặp: ${it.loi}.`:'')),code,w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'choice',kind,prompt,options:o.map(e$),answer:o.indexOf(right)}};
   const out={h:[],c:[]};
   AL.forEach(it=>{const pool=AL.filter(x=>x.k===it.k&&x.id!==it.id),near=pool.filter(x=>x.nh===it.nh),far=pool.filter(x=>x.nh!==it.nh);
     const d=near.concat(far).slice(0,3);const noun=it.k==='h'?'Thẻ HTML nào':'Thuộc tính CSS nào';
-    out[it.k].push(mc('WEB-A-'+it.id,it,'Tin 12 · '+(it.k==='h'?'HTML':'CSS'),`${noun} ${it.ct.charAt(0).toLowerCase()+it.ct.slice(1).replace(/\.$/,'')}?`,[it.ten].concat(d.map(x=>x.ten)),it.ten));
+    out[it.k].push(mc('WEB-A-'+it.id,it,'Tin 12 · '+(it.k==='h'?'HTML':'CSS'),e$(`${noun} ${it.ct.charAt(0).toLowerCase()+it.ct.slice(1).replace(/\.$/,'')}?`),[it.ten].concat(d.map(x=>x.ten)),it.ten));
     if(it.sai&&!/\.\.\./.test(it.vd)){const w=[it.sai].concat(mutate(it.vd)).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);if(w.length>=2)out[it.k].push(mc('WEB-B-'+it.id,it,'Tin 12 · '+(it.k==='h'?'HTML':'CSS'),`Dòng mã nào của <b>${e$(it.ten)}</b> viết ĐÚNG?`,[it.vd].concat(w),it.vd))}});
   /* Đúng/Sai: mỗi nhóm lấy 4 ý (2 đúng, 2 sai ghép nhầm) */
   const groups={};AL.forEach(it=>{(groups[it.k+'|'+it.nh]=groups[it.k+'|'+it.nh]||[]).push(it)});
   Object.keys(groups).forEach(g=>{const L=groups[g];if(L.length<4)return;const k=g[0],ts=L.slice(0,4),ch=[];
-    ts.forEach((it,i)=>{const true_=i%2===0,o=true_?it:ts[(i+1)%4];ch.push({id:'abcd'[i],label:`${'abcd'[i]}) ${it.ten} ${it.k==='h'?'dùng để':'cho biết'} ${o.ct.charAt(0).toLowerCase()+o.ct.slice(1).replace(/\.$/,'')}`,ans:true_?'t':'f'})});
-    out[k].push({npc:'robo',hint:'Đọc kĩ công dụng của từng thẻ hoặc thuộc tính.',explain:ts.map(x=>`${x.ten}: ${x.ct}`).join(' · '),code:'WEB-C-'+g.replace(/[^A-Za-z0-9]/g,''),w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'place',kind:`Đúng / Sai · Tin 12 · ${k==='h'?'HTML':'CSS'}`,cap:9,prompt:'Mỗi ý sau đúng hay sai?<br><b>Tô mỗi ý bằng màu Đúng hoặc Sai.</b>',targets:[{id:'t',label:'Đúng'},{id:'f',label:'Sai'}],chips:ch})});
+    ts.forEach((it,i)=>{const true_=i%2===0,o=true_?it:ts[(i+1)%4];ch.push({id:'abcd'[i],label:e$(`${'abcd'[i]}) ${it.ten} ${it.k==='h'?'dùng để':'cho biết'} ${o.ct.charAt(0).toLowerCase()+o.ct.slice(1).replace(/\.$/,'')}`),ans:true_?'t':'f'})});
+    out[k].push({npc:'robo',hint:'Đọc kĩ công dụng của từng thẻ hoặc thuộc tính.',explain:e$(ts.map(x=>`${x.ten}: ${x.ct}`).join(' · ')),code:'WEB-C-'+g.replace(/[^A-Za-z0-9]/g,''),w:1.5,nhMd:'TN',nhNh:'Chung',lv:'th',type:'place',kind:`Đúng / Sai · Tin 12 · ${k==='h'?'HTML':'CSS'}`,cap:9,prompt:'Mỗi ý sau đúng hay sai?<br><b>Tô mỗi ý bằng màu Đúng hoặc Sai.</b>',targets:[{id:'t',label:'Đúng'},{id:'f',label:'Sai'}],chips:ch})});
   const add=(k,list)=>{const T=TOPICS[k];if(!T||!T.pool)return;list.forEach(q=>{if(!T.pool.some(p=>p.code===q.code))T.pool.push(q)});T.alt=T.pool;if(T.qs)T.qs=T.pool.slice(0,10)};
   add('nh-HTML',out.h);add('nh-CSS',out.c);window.__p75Q={h:out.h.length,c:out.c.length}})();
 })();
