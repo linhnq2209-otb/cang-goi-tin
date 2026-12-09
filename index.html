@@ -8968,6 +8968,7 @@ function choose(q,st){if(!C)return;const v=variants(q,st,C.b),ch=v[((C.i%v.lengt
 addEventListener('keydown',e=>{try{
   const q=RUN&&RUN.list&&RUN.list[RUN.idx],st=RUN&&RUN.st;
   if(!q||q.type!=='spell'||RUN.phase!=='answer'||e.ctrlKey||e.metaKey||e.altKey){if(C){C=null;draw()}return}
+  if([...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(d=>!d.hidden&&d.getClientRects().length&&!d.closest('#card')))return;/* đang mở hộp thoại phía trên: không bắt phím của câu hỏi nền */
   const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
   if(C&&C.st!==st)C=null;
   const eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -9963,7 +9964,7 @@ ve();setInterval(ve,3000);
 /* ===== 04/12 · phím mũi tên chọn đáp án + Enter kiểm tra; cuộn xuống thì thu cảnh toa tàu ===== */
 (function(){
 const sheet=document.getElementById('sheet');
-const open=()=>[...document.querySelectorAll('[role="dialog"],[role="alertdialog"],.cgt-dlg,.chieu-box,#tukhoa')].some(d=>!d.hidden&&d.offsetParent!==null&&!d.closest('#card'));
+const open=()=>[...document.querySelectorAll('[role="dialog"],[role="alertdialog"],.cgt-dlg,.chieu-box,#tukhoa')].some(d=>!d.hidden&&d.getClientRects().length>0&&!d.closest('#card'));
 const live=()=>{const c=document.getElementById('card');return c&&c.offsetParent!==null&&document.getElementById('qbody')};
 addEventListener('keydown',e=>{try{
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
@@ -10250,6 +10251,388 @@ addEventListener('keydown',e=>{try{if(e.ctrlKey||e.metaKey||e.altKey||(e.key!=='
 box.addEventListener('transitionend',()=>{if(box.hidden)try{TTS.cancel()}catch(e){}});
 const _c=box.querySelector('#tkClose');if(_c)_c.addEventListener('click',()=>{try{TTS.cancel()}catch(e){}},true);
 window.__tkSpeak=speak;
+})();
+
+/* ===== 05/12 · mục 74: THÀNH PHỐ LÁ CHẮN (bản nhỏ) — bảo vệ thành phố số khỏi vi-rút, tin giả… bằng công trình phòng thủ; trả lời đúng thì phòng thủ mạnh hơn ===== */
+(function(){
+if(typeof renderTopicCards!=='function')return;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TH=[
+ {id:'hack',n:'Tin tặc xâm nhập',c:'fw',col:'#d9534f',hint:'Dò tìm cổng yếu để chui vào mạng từ bên ngoài.'},
+ {id:'virus',n:'Vi-rút máy tính',c:'av',col:'#2ea66a',hint:'Gắn vào tệp rồi tự lây từ máy này sang máy khác.'},
+ {id:'fake',n:'Tin giả',c:'fc',col:'#e8890c',hint:'Lan nhanh trên mạng xã hội, làm mọi người hoang mang.'},
+ {id:'phish',n:'Lừa đảo giả mạo',c:'mfa',col:'#8e5bd6',hint:'Tin nhắn, trang web giả để lấy mật khẩu và mã OTP.'},
+ {id:'ransom',n:'Mã độc tống tiền',c:'bk',col:'#445a78',hint:'Khoá hết dữ liệu rồi đòi tiền chuộc.'}];
+const BD=[
+ {id:'fw',n:'Tường lửa',d:'Chặn kẻ lạ từ bên ngoài',col:'#d9534f'},
+ {id:'av',n:'Diệt vi-rút',d:'Quét và diệt mã độc',col:'#2ea66a'},
+ {id:'fc',n:'Trạm kiểm chứng',d:'Kiểm tra nguồn tin trước khi tin',col:'#e8890c'},
+ {id:'mfa',n:'Xác thực 2 lớp',d:'Lộ mật khẩu vẫn không vào được',col:'#8e5bd6'},
+ {id:'bk',n:'Kho sao lưu',d:'Có bản dự phòng để khôi phục',col:'#445a78'}];
+const IC={
+ fw:'<rect x="5" y="14" width="30" height="20" rx="2" fill="#c0563f"/><path d="M5 21h30M5 28h30M15 14v7M25 21v7M15 28v6" stroke="#f3d3c4" stroke-width="1.6"/><path d="M20 3c4 4 5 7 2 10 3-1 5 1 4 4h-12c-1-3 1-5 3-6-2-3-1-5 3-8z" fill="#ffb300"/>',
+ av:'<path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="#2ea66a"/><path d="M13 20l5 5 9-10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ fc:'<circle cx="17" cy="17" r="10" fill="#fff6e0" stroke="#e8890c" stroke-width="3.4"/><path d="M25 25l10 10" stroke="#e8890c" stroke-width="5" stroke-linecap="round"/><path d="M12 17l4 4 7-8" stroke="#2ea66a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ mfa:'<rect x="8" y="17" width="24" height="18" rx="4" fill="#8e5bd6"/><path d="M13 17v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#8e5bd6" stroke-width="3.4"/><circle cx="20" cy="26" r="3" fill="#fff"/><path d="M20 28v4" stroke="#fff" stroke-width="2.4"/>',
+ bk:'<ellipse cx="20" cy="10" rx="12" ry="5" fill="#6f87a8"/><path d="M8 10v8c0 3 5 5 12 5s12-2 12-5v-8" fill="#445a78"/><path d="M8 20v8c0 3 5 5 12 5s12-2 12-5v-8" fill="#445a78"/><path d="M8 18c0 3 5 5 12 5s12-2 12-5M8 28c0 3 5 5 12 5s12-2 12-5" stroke="#9fb3cf" stroke-width="1.6" fill="none"/>',
+ t_hack:'<path d="M20 4c8 0 12 6 12 14 0 6-3 9-6 11l-1 6h-10l-1-6c-3-2-6-5-6-11C8 10 12 4 20 4z" fill="#d9534f"/><circle cx="15" cy="18" r="3" fill="#fff"/><circle cx="25" cy="18" r="3" fill="#fff"/><path d="M14 27h12" stroke="#fff" stroke-width="2.4"/>',
+ t_virus:'<circle cx="20" cy="20" r="9" fill="#2ea66a"/><g stroke="#2ea66a" stroke-width="3.4" stroke-linecap="round"><path d="M20 4v6M20 30v6M4 20h6M30 20h6M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4"/></g><circle cx="16" cy="18" r="2" fill="#fff"/><circle cx="24" cy="18" r="2" fill="#fff"/>',
+ t_fake:'<path d="M6 7h28v18H18l-8 7v-7H6z" fill="#e8890c"/><path d="M20 11v8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="23" r="1.9" fill="#fff"/>',
+ t_phish:'<path d="M20 4v18a7 7 0 1 1-14 0" stroke="#8e5bd6" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="6" r="3" fill="#8e5bd6"/><path d="M3 22l3-4 4 4" fill="#8e5bd6" stroke="#8e5bd6" stroke-width="2" stroke-linejoin="round"/><path d="M27 20c4 0 8 3 8 8s-4 7-8 7" stroke="#8e5bd6" stroke-width="3" fill="none"/>',
+ t_ransom:'<rect x="8" y="17" width="24" height="18" rx="4" fill="#445a78"/><path d="M13 17v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#445a78" stroke-width="3.4"/><text x="20" y="31" font-size="14" font-weight="800" text-anchor="middle" fill="#ffd23f" font-family="sans-serif">$</text>'};
+const ic=(k,cls)=>`<svg viewBox="0 0 40 40" class="tp-ic ${cls||''}" aria-hidden="true">${IC[k]||''}</svg>`;
+const WAVES=20,UP=[0,6,15],MAXL=3,HEAL=6,DAYCAP=40;
+const day=()=>new Date().toISOString().slice(0,10);
+function D(){const d=FG.tpls=FG.tpls||{};d.lv=d.lv||{};BD.forEach(b=>{d.lv[b.id]=d.lv[b.id]||1});d.pt=d.pt||0;d.best=d.best||0;d.runs=d.runs||0;d.win=d.win||0;d.mat=d.mat||{d:'',n:0};return d}
+const poolOf=()=>{const L=[];['nh-DDS','nh-K10D','nh-MANG','nh-AI','nh-K10B','nh-HM','nh-K10E'].forEach(k=>{const T=TOPICS[k];if(T&&T.pool)T.pool.forEach(q=>{if(q.type==='choice'&&q.options&&q.options.length>=3&&q.answer!=null)L.push(q)})});return L};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null,Q=null;
+document.body.insertAdjacentHTML('beforeend','<div class="topics" id="tpls" hidden role="dialog" aria-modal="true" aria-labelledby="tpT"><div class="topics-in"><div class="menu-top"><div><p class="crumb">Phòng thủ không gian mạng</p><h2 id="tpT">Thành Phố Lá Chắn</h2></div><button class="btn" id="tpX" type="button">Đóng</button></div><div id="tpB"></div></div></div>');
+const el=document.getElementById('tpls'),B=document.getElementById('tpB');
+const css=document.createElement('style');css.textContent=`
+.tp-hd{display:grid;gap:6px;margin-bottom:10px}.tp-bar{height:14px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}.tp-bar i{display:block;height:100%;background:linear-gradient(90deg,#e8435a,#ffb300,#2ea66a);transition:width .5s}
+.tp-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px}.tp-row b{font-variant-numeric:tabular-nums}
+.tp-th{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}.tp-th .tp-ic{width:76px;height:76px;animation:tpF 1.6s ease-in-out infinite}.tp-th h3{margin:0 0 2px;font-size:18px}.tp-th p{margin:2px 0;font-size:13.5px}.tp-boss{display:inline-block;background:#d9534f;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800;margin-left:6px}
+@keyframes tpF{50%{transform:translateY(-4px) rotate(3deg)}}@media(prefers-reduced-motion:reduce){.tp-th .tp-ic{animation:none}}
+.tp-bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tp-b{border:2px solid var(--line);border-radius:16px;background:var(--surface);padding:8px;display:grid;gap:4px;justify-items:center;text-align:center}
+.tp-b .go{border:0;background:none;cursor:pointer;display:grid;gap:2px;justify-items:center;color:inherit;font:inherit;width:100%;padding:2px}.tp-b .go:focus-visible{outline:3px solid #ffb300;border-radius:10px}.tp-b .tp-ic{width:46px;height:46px}.tp-b b{font-size:14px}.tp-b small{font-size:12px;color:var(--muted)}.tp-lv{font-size:12px;font-weight:800;color:#2f6fe0}
+.tp-q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}.tp-p{font-size:16px;font-weight:600;line-height:1.45}.tp-o{display:grid;gap:8px}
+.tp-opt{display:grid;grid-template-columns:30px 1fr;gap:8px;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px;font:inherit;color:inherit;cursor:pointer}.tp-opt b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px}
+.tp-opt.good{border-color:#2ea66a;background:color-mix(in srgb,#2ea66a 16%,var(--surface))}.tp-opt.bad{border-color:#d9534f;background:color-mix(in srgb,#d9534f 14%,var(--surface))}
+.tp-ex{border-left:4px solid #2f6fe0;padding:6px 10px;font-size:14px;background:var(--surface-2);border-radius:8px}.tp-res{text-align:center;display:grid;gap:8px;justify-items:center}.tp-res h3{margin:0;font-size:20px}
+.tp-hit{animation:tpS .4s}@keyframes tpS{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`;document.head.appendChild(css);
+const bar=()=>`<div class="tp-hd"><div class="tp-row"><span>Đợt <b>${S.wave}/${WAVES}</b></span><span>Chỉ số an toàn của dân: <b>${Math.max(0,Math.round(S.safe))}</b>/100</span><span>Điểm phòng thủ: <b>${D().pt}</b></span></div><div class="tp-bar" role="progressbar" aria-valuenow="${Math.round(S.safe)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0,S.safe)}%"></i></div></div>`;
+function intro(){const d=D();S=null;
+  B.innerHTML=`<section class="tp-q"><p class="tp-p">Thành phố số của em đang bị tấn công! Mỗi đợt có một mối đe doạ. Em <b>chọn công trình khắc chế đúng loại</b>, rồi <b>trả lời đúng câu hỏi</b> để phòng thủ mạnh hơn. Làm đúng thì nhận Điểm phòng thủ để nâng cấp công trình.</p>
+  <div class="tp-bd" aria-label="Các mối đe doạ">${TH.map(t=>`<div class="tp-b">${ic('t_'+t.id)}<b>${t.n}</b><small>Khắc chế: ${E(BD.find(b=>b.id===t.c).n)}</small></div>`).join('')}</div>
+  <p class="kh-small">${d.runs?`Em đã chơi ${d.runs} lần · đợt xa nhất: ${d.best}/${WAVES}${d.win?` · thắng ${d.win} lần`:''}.`:'Chưa chơi lần nào.'} Có ${WAVES} đợt, mỗi 5 đợt có thủ lĩnh phải trả lời 2 câu.</p>
+  <div class="fbtns"><button type="button" class="btn primary" id="tpGo3">Thành phố 3D: thẻ rơi, thời gian thực</button><button type="button" class="btn" id="tpGo">Chế độ cổ điển (không giới hạn thời gian)</button></div></section>`;
+  B.querySelector('#tpGo').onclick=newRun;const g3=B.querySelector('#tpGo3');if(g3)g3.onclick=()=>{if(window.tp3Open){el.hidden=true;window.tp3Open()}else toast('Chế độ 3D chưa sẵn sàng')};if(g3)setTimeout(()=>{try{g3.focus({preventScroll:true})}catch(e){}},60)}
+function newRun(){const pool=shuf(poolOf());if(pool.length<10){B.innerHTML='<p class="kh-small">Chưa có đủ câu hỏi để chơi.</p>';return}
+  const d=D();d.runs++;const order=[];while(order.length<WAVES)order.push(...shuf(TH));
+  S={wave:1,safe:100,order,pool,pi:0,phase:'pick',reward:0,hist:[]};save();pick()}
+const save=()=>{try{fSave();if(window.cgtSync&&cgtSync.loggedIn&&cgtSync.loggedIn())setTimeout(()=>cgtSync.push(),800)}catch(e){}};
+const thr=()=>S.order[S.wave-1],boss=()=>S.wave%5===0,pow=()=>Math.round((12+2*S.wave)*(boss()?1.5:1));
+function pick(){S.phase='pick';const t=thr(),d=D();
+  B.innerHTML=bar()+`<section class="tp-th" style="border-color:${t.col}">${ic('t_'+t.id)}<div><h3>${t.n}${boss()?'<span class="tp-boss">Thủ lĩnh</span>':''}</h3><p>${t.hint}</p><p class="kh-small">Sức tấn công: <b>${pow()}</b>. Chọn công trình để chặn.</p></div></section>
+  <div class="tp-bd" role="group" aria-label="Chọn công trình phòng thủ">${BD.map(b=>{const L=d.lv[b.id],can=L<MAXL&&d.pt>=UP[L];return`<div class="tp-b" style="border-color:${b.col}55"><button type="button" class="go" data-b="${b.id}" aria-label="Dùng ${b.n}, cấp ${L}">${ic(b.id)}<b>${b.n}</b><small>${b.d}</small><span class="tp-lv">Cấp ${L}/${MAXL}</span></button>${L<MAXL?`<button type="button" class="btn small" data-up="${b.id}" ${can?'':'disabled'}>Lên cấp ${L+1}: ${UP[L]} điểm</button>`:'<small>Cấp cao nhất</small>'}</div>`}).join('')}</div>`;
+  B.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{S.b=x.dataset.b;S.nq=boss()?2:1;S.qi=0;S.ok=0;ask()});
+  B.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{const k=x.dataset.up,L=d.lv[k];if(L>=MAXL||d.pt<UP[L])return;d.pt-=UP[L];d.lv[k]=L+1;save();try{chime(5,true)}catch(e){}pick()});
+  const f=B.querySelector('[data-b="'+t.c+'"]');}
+function ask(){S.phase='ask';let q=S.pool[S.pi++%S.pool.length];
+  const idx=q.options.map((_,i)=>i);const sh=q.__fix?idx:shuf(idx);Q={q,sh,done:false,sel:null};
+  const t=thr();
+  B.innerHTML=bar()+`<section class="tp-q"><p class="crumb">${t.n} · câu ${S.qi+1}/${S.nq}${boss()?' · thủ lĩnh':''}</p><div class="tp-p">${q.prompt}</div><div class="tp-o">${sh.map((o,k)=>`<button type="button" class="tp-opt" data-k="${k}"><b>${'ABCDEFGH'[k]}</b><span>${q.options[o]}</span></button>`).join('')}</div><div id="tpFb"></div></section>`;
+  B.querySelectorAll('.tp-opt').forEach(x=>x.onclick=()=>answer(+x.dataset.k))}
+function answer(k){if(!Q||Q.done)return;Q.done=true;const q=Q.q,ok=Q.sh[k]===q.answer;if(ok)S.ok++;
+  B.querySelectorAll('.tp-opt').forEach((x,i)=>{x.disabled=true;if(Q.sh[i]===q.answer)x.classList.add('good');else if(i===k)x.classList.add('bad')});
+  try{ok?SND.ok():SND.no()}catch(e){}
+  const last=S.qi+1>=S.nq;
+  B.querySelector('#tpFb').innerHTML=`<p class="${ok?'':'kh-small'}"><b>${ok?'Chính xác!':'Chưa đúng.'}</b></p>${q.explain?`<div class="tp-ex">${q.explain}</div>`:''}<div class="fbtns"><button type="button" class="btn primary" id="tpNext">${last?'Xem kết quả đợt này':'Câu tiếp theo'}</button></div>`;
+  const n=B.querySelector('#tpNext');n.onclick=()=>{if(last)resolve();else{S.qi++;ask()}};setTimeout(()=>{try{n.focus({preventScroll:true})}catch(e){}},50)}
+function resolve(){const t=thr(),d=D(),right=S.b===t.c,L=d.lv[S.b],fr=S.ok/S.nq;
+  const block=right?(0.5+0.15*L)*(0.4+0.6*fr):0.15*fr,dmg=Math.round(pow()*(1-block));
+  S.safe-=dmg;const gain=1+Math.round(2*fr)+(right?2:0)+(boss()?3:0);d.pt+=gain;S.reward+=gain;
+  const dead=S.safe<=0,win=!dead&&S.wave>=WAVES;if(!dead&&!win)S.safe=Math.min(100,S.safe+HEAL);
+  d.best=Math.max(d.best,dead?S.wave-1:S.wave);let extra='';
+  if(win){d.win++;const g=gainMat(10);extra=`<p><b>Thành phố được bảo vệ!</b> ${g?`+${g} vật liệu xây dựng.`:'Hôm nay em đã nhận đủ vật liệu từ trò này.'}${d.win===1?' <b>+10 Xu Vàng</b> cho lần thắng đầu tiên.':''}</p>`;if(d.win===1)FG.stone=(FG.stone||0)+10}
+  save();S.phase=dead?'dead':win?'win':'res';
+  const best=BD.find(b=>b.id===t.c);
+  B.innerHTML=bar()+`<section class="tp-q ${dmg>0?'tp-hit':''}"><div class="tp-res"><h3>${dead?'Thành phố thất thủ':win?'Chiến thắng!':'Đợt '+S.wave+' kết thúc'}</h3>
+   <p>${right?`<b>${BD.find(b=>b.id===S.b).n}</b> là công trình đúng để chống ${t.n.toLowerCase()}.`:`<b>${BD.find(b=>b.id===S.b).n}</b> không chống được ${t.n.toLowerCase()}. Cần dùng <b>${best.n}</b>.`} Em trả lời đúng ${S.ok}/${S.nq} câu.</p>
+   <p>${dmg>0?`Mối đe doạ lọt vào, chỉ số an toàn giảm <b>${dmg}</b>.`:'Chặn trọn vẹn, không thiệt hại nào!'} Nhận <b>+${gain} điểm phòng thủ</b>.</p>${extra}
+   <div class="fbtns">${dead||win?`<button type="button" class="btn primary" id="tpAgain">Chơi lại</button><button type="button" class="btn" id="tpHome">Về màn đầu</button>`:`<button type="button" class="btn primary" id="tpNw">Đợt tiếp theo</button>`}</div></div></section>`;
+  const nw=B.querySelector('#tpNw');if(nw){nw.onclick=()=>{S.wave++;pick()};setTimeout(()=>{try{nw.focus({preventScroll:true})}catch(e){}},50)}
+  const ag=B.querySelector('#tpAgain');if(ag){ag.onclick=newRun;setTimeout(()=>{try{ag.focus({preventScroll:true})}catch(e){}},50)}
+  const hm=B.querySelector('#tpHome');if(hm)hm.onclick=intro;Q=null}
+function gainMat(n){const c=FG.city=FG.city||{};c.mat=c.mat||0;const d=D().mat;if(d.d!==day()){d.d=day();d.n=0}const g=Math.max(0,Math.min(n,DAYCAP-d.n));d.n+=g;c.mat+=g;return g}
+/* mở / đóng */
+const close=()=>{el.hidden=true};document.getElementById('tpX').onclick=close;
+window.tpOpen=()=>{el.hidden=false;if(S&&S.phase==='pick')pick();else if(!S)intro();B.scrollIntoView&&el.scrollTo&&el.scrollTo(0,0)};
+/* bàn phím: số 1–8 hoặc A–H chọn đáp án; Enter sang bước tiếp; Esc đóng */
+addEventListener('keydown',e=>{try{if(el.hidden||!el.getClientRects().length||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+  if(S&&S.phase==='ask'&&Q&&!Q.done){let i=-1;if(/^[1-8]$/.test(k))i=+k-1;else if(/^[a-hA-H]$/.test(k))i=k.toUpperCase().charCodeAt(0)-65;
+    if(i>=0&&i<Q.sh.length){e.preventDefault();e.stopImmediatePropagation();answer(i)}return}
+  if(k==='Enter'){const a=document.activeElement;if(a&&a.tagName==='BUTTON')return;const n=B.querySelector('#tpNext,#tpNw,#tpAgain,#tpGo');if(n){e.preventDefault();e.stopImmediatePropagation();n.click()}}
+}catch(er){}},true);
+/* nút vào ở danh sách chủ đề */
+const _rt=renderTopicCards;renderTopicCards=function(){_rt.apply(this,arguments);try{const box=document.getElementById('tcards');if(!box||box.querySelector('.tp-entry')||window.MON==='dia')return;const d=D();
+  box.insertAdjacentHTML('afterbegin',`<button type="button" class="lt-entry tp-entry" id="tpEntry"><b>Thành Phố Lá Chắn</b><span>Bảo vệ thành phố số khỏi vi-rút, tin giả, lừa đảo: chọn công trình đúng, trả lời đúng, nâng cấp phòng thủ. ${d.best?`Xa nhất: đợt ${d.best}/${WAVES}. `:''}Em có ${d.pt} điểm phòng thủ.</span></button>`);
+  document.getElementById('tpEntry').onclick=()=>{try{closeTopics()}catch(e){}window.tpOpen()}}catch(e){}};
+window.__tp={IC,TH,BD,gainMat,save,get S(){return S},get Q(){return Q},D,answer,TH,BD,poolOf};
+})();
+
+/* ===== 05/12 · mục 74 (bản vừa): THÀNH PHỐ LÁ CHẮN 3D — thẻ đáp án rơi, thành phố mô phỏng 3D có tháp canh và robot, kẻ địch tiến vào, hiệu ứng và âm thanh ===== */
+(function(){
+if(!window.__tp)return;const TP=window.__tp,TH=TP.TH,BD=TP.BD,IC=TP.IC;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- Câu hỏi riêng cho từng mối đe doạ: [câu hỏi, [4 đáp án], vị trí đáp án đúng, giải thích] (soạn theo kiến thức an toàn thông tin cơ bản, chờ thầy duyệt) ---------- */
+const QD={
+virus:[
+["Vi-rút máy tính khác phần mềm bình thường ở điểm nào?",["Tự sao chép, gắn vào tệp khác và lây sang máy khác","Chỉ chạy khi người dùng bấm vào biểu tượng","Luôn làm máy chạy nhanh hơn","Chỉ có trên điện thoại"],0,"Vi-rút tự nhân bản và lây lan, thường không có sự đồng ý của người dùng."],
+["Em nhận được thư có tệp đính kèm “hoc-phi.exe” từ địa chỉ lạ. Nên làm gì?",["Mở ngay xem nội dung","Không mở, xoá thư hoặc báo thầy cô","Chuyển tiếp cho cả lớp","Đổi tên tệp rồi mở"],1,"Tệp chạy được (.exe) từ người lạ có thể là mã độc. Không mở và báo người lớn."],
+["Dấu hiệu nào cho thấy máy có thể đã nhiễm mã độc?",["Máy chậm bất thường, hiện quảng cáo lạ, tự mở chương trình lạ","Màn hình sáng hơn một chút","Bàn phím gõ nhẹ hơn","Pin sạc đầy nhanh"],0,"Chậm bất thường, quảng cáo lạ và chương trình tự mở là dấu hiệu thường gặp."],
+["Nhặt được một chiếc USB lạ, em không nên cắm vào máy vì sao?",["USB lạ luôn bị hỏng","USB có thể chứa mã độc tự chạy và lây vào máy","Cắm USB làm hao điện","Máy sẽ từ chối mọi USB"],1,"USB lạ có thể được cài mã độc để lây vào máy khi vừa cắm."],
+["Phần mềm diệt vi-rút cần làm gì để hiệu quả?",["Tắt đi khi duyệt web","Chỉ dùng một lần khi mua máy","Thường xuyên cập nhật dữ liệu nhận diện mã độc","Cài thật nhiều phần mềm diệt vi-rút cùng lúc"],2,"Mã độc mới xuất hiện liên tục nên phần mềm diệt vi-rút phải được cập nhật."],
+["Tải phần mềm “bẻ khoá” miễn phí có rủi ro lớn nhất là gì?",["Giao diện xấu","Thường kèm mã độc","Chiếm ít bộ nhớ","Không có hướng dẫn"],1,"Bản bẻ khoá hay bị gắn mã độc. Nên dùng phần mềm hợp pháp hoặc miễn phí chính thống."],
+["Sâu máy tính (worm) có đặc điểm nào?",["Tự lây lan qua mạng mà không cần gắn vào tệp khác","Chỉ xoá ảnh","Chỉ lây khi tắt máy","Chỉ xuất hiện trên máy in"],0,"Worm tự lan qua mạng, có thể làm nghẽn mạng nhanh chóng."],
+["Phần mềm gián điệp (spyware) làm gì?",["Làm máy mát hơn","Lén theo dõi và thu thập thông tin người dùng","Tăng tốc Internet","Sao lưu dữ liệu giúp em"],1,"Spyware âm thầm ghi lại hoạt động, mật khẩu, thói quen của người dùng."],
+["Vì sao nên cập nhật hệ điều hành thường xuyên?",["Để đổi giao diện cho đẹp","Vì bản cũ chạy nhanh hơn","Để vá lỗ hổng bảo mật mà mã độc hay lợi dụng","Để xoá hết dữ liệu"],2,"Bản cập nhật sửa các lỗ hổng đã biết, làm mã độc khó khai thác."],
+["Nghi ngờ máy đã nhiễm vi-rút, việc nên làm đầu tiên là gì?",["Ngắt kết nối mạng, quét bằng phần mềm diệt vi-rút và báo người quản trị","Tiếp tục dùng bình thường","Gửi tệp nghi ngờ cho bạn bè","Cài thêm trò chơi"],0,"Ngắt mạng để ngăn lây lan, rồi quét và báo thầy cô."]],
+hack:[
+["Tường lửa (firewall) có vai trò chính là gì?",["Làm mát máy chủ","Kiểm soát dữ liệu vào ra mạng theo quy tắc, chặn truy cập trái phép","Tăng dung lượng ổ cứng","Tạo ảnh đẹp"],1,"Tường lửa cho phép hoặc chặn lưu lượng mạng theo các quy tắc đã đặt."],
+["Mật khẩu nào mạnh nhất trong các mật khẩu sau?",["12345678","ngaysinh2008","matkhau123","Xk9#mT4!pQw2"],3,"Mật khẩu mạnh dài, trộn chữ hoa, chữ thường, số, kí tự đặc biệt và không dùng thông tin cá nhân."],
+["Tấn công từ chối dịch vụ (DDoS) nhằm mục đích gì?",["Làm máy chủ quá tải để người dùng thật không truy cập được","Đánh cắp ảnh cá nhân","Tự động sao lưu dữ liệu","Cập nhật phần mềm"],0,"DDoS gửi lượng yêu cầu khổng lồ làm dịch vụ tê liệt."],
+["Kẻ tấn công thử hàng loạt mật khẩu cho tới khi đúng gọi là gì?",["Sao lưu","Tấn công dò mật khẩu (brute force)","Nén tệp","Cập nhật"],1,"Brute force là thử liên tục nhiều tổ hợp. Mật khẩu dài và phức tạp giúp chống lại."],
+["Vì sao không nên dùng một mật khẩu cho mọi tài khoản?",["Dễ nhớ hơn nên an toàn hơn","Một nơi bị lộ thì các tài khoản khác cũng bị chiếm","Mật khẩu sẽ hết hạn","Máy sẽ chạy chậm"],1,"Kẻ xấu thử mật khẩu bị lộ ở nhiều dịch vụ khác. Mỗi tài khoản nên có mật khẩu riêng."],
+["Dùng Wi-Fi công cộng không mật khẩu có rủi ro gì?",["Dữ liệu có thể bị nghe lén, nên hạn chế đăng nhập tài khoản quan trọng","Máy bị nóng","Pin chai nhanh","Không có rủi ro nào"],0,"Mạng mở không mã hoá, người khác có thể theo dõi dữ liệu truyền đi."],
+["Vì sao Wi-Fi ở nhà nên đặt mật khẩu và dùng mã hoá WPA2/WPA3?",["Để Wi-Fi sáng hơn","Để ngăn người lạ dùng chung và nghe lén dữ liệu","Để tăng giá Internet","Để tắt được tường lửa"],1,"Mã hoá và mật khẩu giúp chỉ người được phép mới kết nối và đọc dữ liệu."],
+["Nguyên tắc “quyền tối thiểu” nghĩa là gì?",["Ai cũng có toàn quyền","Chỉ cấp cho người dùng quyền đủ để làm việc","Không ai được truy cập","Chỉ quản trị viên được xem"],1,"Cấp quyền vừa đủ giúp hạn chế thiệt hại khi một tài khoản bị chiếm."],
+["Thấy tài khoản có đăng nhập từ thiết bị lạ, em nên làm gì trước tiên?",["Bỏ qua","Đổi mật khẩu, đăng xuất thiết bị lạ và bật xác thực hai lớp","Xoá tài khoản của bạn bè","Gửi mật khẩu cho bạn để nhờ kiểm tra"],1,"Đổi mật khẩu và đăng xuất mọi thiết bị để cắt quyền truy cập của kẻ lạ."],
+["Cổng học trực tuyến báo “nhập sai 5 lần sẽ bị khoá 15 phút”. Mục đích là gì?",["Làm khó học sinh","Chống kẻ xấu thử mật khẩu hàng loạt","Tiết kiệm điện","Để tăng tốc mạng"],1,"Giới hạn số lần thử làm tấn công dò mật khẩu chậm và khó hơn nhiều."]],
+fake:[
+["Dấu hiệu nào cho thấy một tin có thể là tin giả?",["Có tên tác giả, ngày đăng và dẫn nguồn rõ ràng","Giật gân, không rõ nguồn, kêu gọi chia sẻ gấp","Đăng trên trang báo chính thống","Có nhiều số liệu và trích dẫn kiểm chứng được"],1,"Tin giả thường gây sốc, thiếu nguồn và thúc giục lan truyền."],
+["Trước khi chia sẻ một tin gây sốc, em nên làm gì?",["Chia sẻ ngay cho nhanh","Kiểm tra nguồn gốc và đối chiếu với trang tin chính thống","Chỉ cần xem số lượt thích","Tin vì nhiều người chia sẻ"],1,"Kiểm chứng nguồn là bước đầu tiên để không vô tình lan truyền tin sai."],
+["Nghi ngờ một bức ảnh tin tức là ảnh cũ hoặc ghép, cách kiểm tra nào hợp lí?",["Phóng to xem có đẹp không","Tìm kiếm ảnh ngược để xem nguồn xuất hiện đầu tiên","Hỏi bạn có thích không","Đổi màu ảnh"],1,"Tìm ảnh ngược cho thấy bức ảnh từng xuất hiện ở đâu, khi nào."],
+["Deepfake là gì?",["Một loại mật khẩu","Hình ảnh, video hoặc âm thanh do AI tạo ra giống hệt người thật","Phần mềm diệt vi-rút","Cách nén video"],1,"Deepfake có thể làm giả khuôn mặt, giọng nói để đánh lừa người xem."],
+["Vì sao tin giả thường lan nhanh?",["Vì gây cảm xúc mạnh nên dễ được chia sẻ","Vì luôn đúng sự thật","Vì chỉ gửi riêng một người","Vì mạng chạy chậm"],0,"Nội dung gây sợ hãi, giận dữ hay tò mò thường được chia sẻ nhiều hơn."],
+["Tin nhắn “Cảnh báo khẩn, hãy chuyển cho 10 người ngay!” em nên làm gì?",["Chuyển tiếp ngay cho an toàn","Nghi ngờ, kiểm chứng và không chuyển tiếp khi chưa rõ","Đăng lên mọi nhóm","Dịch sang ngôn ngữ khác rồi gửi"],1,"Lời kêu gọi chuyển tiếp gấp là dấu hiệu quen thuộc của tin giả."],
+["Một nguồn tin đáng tin cậy thường có đặc điểm nào?",["Ẩn danh, không ngày tháng","Có cơ quan hoặc tác giả, ngày đăng và dẫn nguồn rõ ràng","Chỉ có hình ảnh, không có chữ","Toàn chữ in hoa"],1,"Minh bạch về tác giả, thời gian và nguồn là cơ sở để tin cậy."],
+["Em thấy bạn chia sẻ một tin giả. Cách ứng xử tốt nhất là gì?",["Chế giễu bạn công khai","Nhắn riêng nhẹ nhàng, gửi nguồn chính thống để bạn kiểm tra và gỡ bài","Chia sẻ lại để cảnh báo","Mặc kệ"],1,"Góp ý văn minh, có dẫn chứng, giúp bạn sửa sai mà không làm bạn xấu hổ."],
+["Chatbot AI trả lời một thông tin. Em nên làm gì trước khi dùng cho bài làm?",["Tin hoàn toàn vì AI không sai","Kiểm chứng lại với nguồn đáng tin vì AI có thể bịa hoặc nhầm","Chép nguyên văn","Hỏi AI lại đúng một câu rồi tin"],1,"AI có thể đưa ra thông tin sai nhưng nghe rất thuyết phục."],
+["Chỉ đọc tiêu đề rồi chia sẻ có thể gây ra điều gì?",["Hiểu sai nội dung và vô tình lan truyền thông tin sai","Không có hậu quả nào","Làm bài viết đúng hơn","Làm máy chạy nhanh hơn"],0,"Tiêu đề có thể gây hiểu lầm. Hãy đọc toàn bộ và kiểm tra nguồn."]],
+phish:[
+["Lừa đảo giả mạo (phishing) là gì?",["Giả mạo tổ chức hoặc người quen để lừa lấy mật khẩu, mã OTP, thông tin cá nhân","Một cách sao lưu dữ liệu","Một loại trò chơi trực tuyến","Cách tăng tốc mạng"],0,"Phishing đánh vào sự tin tưởng và sự vội vàng của người nhận."],
+["Có người tự xưng nhân viên ngân hàng gọi xin mã OTP của em. Em nên làm gì?",["Đọc mã vì người đó là ngân hàng","Không cung cấp OTP cho bất kỳ ai và cúp máy","Gửi mã qua tin nhắn","Đọc một nửa mã"],1,"OTP chỉ dành cho riêng em. Ngân hàng thật không yêu cầu đọc OTP."],
+["Dấu hiệu nào cho thấy email có thể giả mạo?",["Địa chỉ người gửi lạ, có lỗi chính tả, link dẫn đến tên miền khác, thúc giục gấp","Có tên em và đúng tên miền chính thức","Không có đường link","Gửi vào giờ hành chính"],0,"Địa chỉ gửi lạ, lỗi chính tả và giục giã là những cờ đỏ thường gặp."],
+["Nhận tin “Bạn trúng thưởng, bấm vào link để nhận quà”. Em nên làm gì?",["Bấm ngay kẻo hết hạn","Không bấm, xoá tin và báo người lớn","Nhập thông tin để nhận quà","Chuyển link cho bạn bè"],1,"Phần thưởng bất ngờ kèm link lạ thường là cái bẫy để lấy thông tin."],
+["Xác thực hai lớp (2FA) giúp gì khi mật khẩu của em bị lộ?",["Kẻ xấu vẫn cần thêm mã hoặc thiết bị thứ hai nên khó vào hơn","Mật khẩu tự đổi thành đúng","Tài khoản bị xoá","Không giúp gì"],0,"Chỉ biết mật khẩu chưa đủ để đăng nhập khi có lớp xác thực thứ hai."],
+["Trước khi nhập mật khẩu vào một trang web, em nên kiểm tra điều gì?",["Màu nền của trang","Tên miền có đúng trang chính thức không, có sai chính tả không","Số lượng quảng cáo","Trang có biểu tượng đẹp"],1,"Trang giả thường có tên miền gần giống trang thật nhưng khác vài chữ."],
+["Một tài khoản lạ nhắn như bạn thân, xin mượn tiền gấp. Em nên làm gì?",["Chuyển tiền ngay","Gọi điện hoặc hỏi qua kênh khác để xác minh trước khi chuyển","Gửi mật khẩu để bạn tự chuyển","Chặn mọi bạn bè"],1,"Xác minh bằng kênh thứ hai giúp phát hiện tài khoản bị giả mạo hoặc bị chiếm."],
+["Có người gọi xưng cơ quan chức năng, yêu cầu chuyển tiền vào “tài khoản an toàn”. Đây là gì?",["Thủ tục bình thường","Lừa đảo, hãy cúp máy và báo người thân hoặc cơ quan công an","Quy định bắt buộc","Dịch vụ chăm sóc khách hàng"],1,"Cơ quan chức năng không yêu cầu chuyển tiền qua điện thoại như vậy."],
+["Mã OTP có đặc điểm nào?",["Dùng được mãi mãi","Dùng một lần, hết hạn nhanh và tuyệt đối không chia sẻ","Có thể đọc cho nhân viên hỗ trợ","In ra dán lên bàn"],1,"OTP là chìa khoá tạm thời, ai có OTP có thể thực hiện giao dịch thay em."],
+["Tin nhắn dẫn tới tên miền “ngan-hang-abc-xacthuc.com” yêu cầu đăng nhập. Em nên xử lí thế nào?",["Đăng nhập luôn","Nghi ngờ giả mạo, tự mở ứng dụng hoặc gõ tên miền chính thức để kiểm tra","Gửi cho bạn thử trước","Nhập sai mật khẩu cho an toàn"],1,"Không bấm link trong tin nhắn lạ, hãy tự vào trang hoặc ứng dụng chính thức."]],
+ransom:[
+["Mã độc tống tiền (ransomware) làm gì?",["Mã hoá hoặc khoá dữ liệu rồi đòi tiền chuộc","Chỉ hiện quảng cáo","Tăng dung lượng ổ cứng","Tự sao lưu dữ liệu"],0,"Nạn nhân không mở được tệp nếu không có khoá giải mã."],
+["Cách phòng tránh hiệu quả nhất trước mã độc tống tiền là gì?",["Sao lưu dữ liệu định kỳ ở nơi tách biệt","Đặt tên tệp thật dài","Tắt phần mềm diệt vi-rút","Chỉ dùng máy vào ban đêm"],0,"Có bản sao lưu an toàn thì không cần trả tiền chuộc."],
+["Quy tắc sao lưu 3-2-1 nghĩa là gì?",["3 bản sao, trên 2 loại lưu trữ khác nhau, 1 bản để ở nơi khác","3 mật khẩu, 2 tài khoản, 1 máy","3 lần quét, 2 lần cập nhật, 1 lần khởi động","3 ổ cứng giống nhau cắm cùng máy"],0,"Nhiều bản sao, nhiều loại thiết bị và một bản ở xa giúp chịu được nhiều sự cố."],
+["Dữ liệu bị khoá và kẻ xấu đòi tiền. Việc nên làm là gì?",["Chuyển tiền ngay","Ngắt mạng, báo người quản trị hoặc cơ quan chức năng và khôi phục từ bản sao lưu","Gửi tệp cho bạn bè","Tắt máy rồi bỏ đi"],1,"Ngắt mạng để ngăn lây lan và dùng bản sao lưu để khôi phục."],
+["Bản sao lưu nên được lưu như thế nào để an toàn trước mã độc tống tiền?",["Để chung trong cùng thư mục với tệp gốc","Tách khỏi máy chính, ví dụ ổ ngoài ngắt kết nối hoặc đám mây có lưu phiên bản","Không cần lưu","Đặt tên giống tệp gốc"],1,"Nếu cắm liên tục, mã độc có thể mã hoá luôn cả bản sao lưu."],
+["Mã độc tống tiền thường lây qua con đường nào?",["Email đính kèm độc hại, đường link lạ, phần mềm lậu","Ánh sáng màn hình","Tiếng ồn quạt","Sạc pin"],0,"Phần lớn bắt đầu từ việc người dùng mở tệp hoặc bấm link độc hại."],
+["Vì sao trả tiền chuộc không phải là cách tốt?",["Không đảm bảo nhận lại dữ liệu và còn tiếp tay cho tội phạm","Vì tiền chuộc luôn rất rẻ","Vì dữ liệu sẽ tự về","Vì phần mềm sẽ tự cập nhật"],0,"Kẻ xấu có thể không giải mã hoặc tiếp tục tấn công."],
+["Vì sao cần thử khôi phục từ bản sao lưu định kỳ?",["Để chắc chắn bản sao lưu đọc được khi cần","Để làm đầy ổ đĩa","Để xoá dữ liệu gốc","Không cần thiết"],0,"Một bản sao lưu hỏng sẽ vô dụng đúng lúc cần nhất."],
+["Lưu tệp trên đám mây có thay thế hoàn toàn sao lưu không?",["Có, luôn luôn","Không hoàn toàn: tệp bị mã hoá có thể đồng bộ lên mây, cần bản lưu theo phiên bản hoặc bản riêng","Chỉ đúng với ảnh","Chỉ đúng với trò chơi"],1,"Đồng bộ sao chép cả tệp bị hỏng. Hãy bật lưu phiên bản hoặc giữ một bản sao tách biệt."],
+["Thư mục bài tập bị đổi đuôi tệp lạ và xuất hiện ghi chú đòi tiền. Em nên làm gì đầu tiên?",["Ngắt kết nối mạng và báo ngay cho thầy cô hoặc quản trị","Trả tiền để được mở","Chạy thêm nhiều phần mềm lạ","Chép tệp sang máy của bạn"],0,"Ngắt mạng ngay để mã độc không lan sang máy khác."]]};
+const KEYS=['virus','hack','fake','phish','ransom'];
+/* ---------- âm thanh (dùng bộ phát chung của trò chơi, tôn trọng nút bật/tắt âm thanh) ---------- */
+const A=()=>{try{return typeof ac==='function'&&ac()}catch(e){return null}};
+function noise(d,v,lp){if(!A())return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);
+  const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp||1200;const g=AC.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(MG);s.start(AC.currentTime+.01)}
+const SX={
+ fire(){if(!A())return;beep(AC.currentTime+.01,1100,.14,'sawtooth',.05,.25)},
+ boom(){if(!A())return;noise(.3,.28,900);beep(AC.currentTime+.01,160,.25,'triangle',.18,.4)},
+ kill(){if(!A())return;const t=AC.currentTime+.02;beep(t,F(72),.07,'square',.05);beep(t+.07,F(79),.07,'square',.05);beep(t+.14,F(84),.12,'square',.05)},
+ breach(){if(!A())return;const t=AC.currentTime+.02;noise(.45,.4,500);beep(t,140,.5,'sawtooth',.2,.5);beep(t+.1,330,.16,'square',.07);beep(t+.3,330,.16,'square',.07)},
+ up(){if(!A())return;const t=AC.currentTime+.02;[72,76,79,84,88].forEach((m,i)=>beep(t+i*.07,F(m),.22,'triangle',.1))},
+ tick(){if(!A())return;beep(AC.currentTime+.01,820,.05,'sine',.07)},
+ spawn(){if(!A())return;beep(AC.currentTime+.01,220,.25,'sawtooth',.05,1.8)},
+ win(){if(!A())return;const t=AC.currentTime+.05;[72,76,79,84,79,84,88].forEach((m,i)=>beep(t+i*.12,F(m),.3,'square',.07))},
+ lose(){if(!A())return;const t=AC.currentTime+.05;[67,64,60,55].forEach((m,i)=>beep(t+i*.2,F(m),.4,'sawtooth',.09))}};
+/* ---------- hình minh hoạ: dùng lại biểu tượng SVG có sẵn làm nhân vật 3D dạng bảng đứng ---------- */
+const IMG={};const img=k=>{if(IMG[k])return IMG[k];const i=new Image();i.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'+IC[k]+'</svg>');return IMG[k]=i};
+/* ---------- giao diện ---------- */
+const CSS=`.tp3{position:fixed;inset:0;z-index:13;background:radial-gradient(ellipse at 50% 30%,#1b2a6b,#0a0f2c 70%);color:#eef1fc;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+.tp3[hidden]{display:none}.tp3 button{font-family:inherit}
+.tp3-hd{display:flex;gap:10px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;flex:none}.tp3-hd .btn{flex:none;min-height:38px}
+.tp3-hud{flex:1;display:grid;gap:3px;font-size:12.5px;min-width:0}.tp3-hud .r{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.tp3-hud b{font-variant-numeric:tabular-nums}
+.tp3-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}.tp3-bar i{display:block;height:100%;transition:width .35s;background:linear-gradient(90deg,#e8435a,#ffb300,#2ea66a)}
+.tp3-q:empty{display:none}.tp3-q{flex:none;margin:0 10px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.2);padding:9px 12px;display:grid;gap:5px}
+.tp3-q .th{display:flex;gap:8px;align-items:center;font-size:12.5px;opacity:.92}.tp3-q .th svg{width:24px;height:24px}.tp3-q .th .boss{white-space:nowrap;flex:none;background:#d9534f;border-radius:99px;padding:0 8px;font-weight:800;font-size:11.5px}
+.tp3-q .p{font-size:15.5px;font-weight:700;line-height:1.35}.tp3-tm{height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.tp3-tm i{display:block;height:100%;width:100%;background:#4cd97b;transform-origin:left}
+.tp3-play{position:relative;flex:1;min-height:0;margin:6px 0 0}.tp3-play canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.tp3-cards{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tp3-card{position:absolute;pointer-events:auto;width:47%;min-height:62px;display:grid;grid-template-columns:26px 1fr;gap:7px;align-items:center;text-align:left;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(28,40,96,.88);color:#fff;padding:7px 9px;font-size:13px;line-height:1.3;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);will-change:transform}
+.tp3-card b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffd23f;color:#2b2b33;font-size:12px}.tp3-card span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tp3-card:focus-visible{outline:3px solid #ffb300}.tp3-card.good{background:#1f8f55;border-color:#9bf0c1}.tp3-card.bad{background:#a5313f;border-color:#ffb3bb}.tp3-card.gone{opacity:.25}
+.tp3-msg{position:absolute;left:8px;right:8px;bottom:6px;pointer-events:none;display:grid;justify-items:center}
+.tp3-pan{pointer-events:auto;background:rgba(10,15,44,.94);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:12px 14px;display:grid;gap:8px;max-width:520px;width:100%;font-size:14px;line-height:1.45;max-height:60vh;overflow:auto}
+.tp3-pan h3{margin:0;font-size:18px}.tp3-pan .btn{justify-self:start}.tp3-pan .ex{border-left:4px solid #6fa0ff;padding-left:9px}.tp3-pan.ok h3{color:#7ef0ad}.tp3-pan.no h3{color:#ff9aa5}
+.tp3-shop{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(5,8,28,.75);border-top:1px solid rgba(255,255,255,.18)}
+.tp3-sh{flex:none;width:74px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:11px;cursor:pointer;line-height:1.2;text-align:center}
+.tp3-sh svg{width:30px;height:30px}.tp3-sh em{font-style:normal;color:#ffd23f;font-weight:800}.tp3-sh:disabled{opacity:.42;cursor:default}.tp3-sh.act{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}.tp3-sh:focus-visible{outline:3px solid #ffb300}
+@media(min-width:760px){.tp3-q{margin:0 auto;width:min(720px,94%)}.tp3-card{width:30%}}`;
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+document.body.insertAdjacentHTML('beforeend',`<div class="tp3" id="tp3" hidden role="dialog" aria-modal="true" aria-label="Thành Phố Lá Chắn 3D"><div class="tp3-hd"><button class="btn small" id="tp3X" type="button">Đóng</button><div class="tp3-hud" id="tp3H"></div></div><div class="tp3-q" id="tp3Q"></div><div class="tp3-play" id="tp3P"><canvas id="tp3C" aria-label="Mô hình thành phố 3D, kéo để xoay"></canvas><div class="tp3-cards" id="tp3Cd"></div><div class="tp3-msg" id="tp3M"></div></div><div class="tp3-shop" id="tp3S" role="group" aria-label="Nâng cấp bằng năng lượng"></div></div>`);
+const el=document.getElementById('tp3'),cv=document.getElementById('tp3C'),ctx=cv.getContext('2d'),cards=document.getElementById('tp3Cd'),msg=document.getElementById('tp3M'),qbox=document.getElementById('tp3Q'),hud=document.getElementById('tp3H'),shop=document.getElementById('tp3S'),play=document.getElementById('tp3P');
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- trạng thái ---------- */
+const N=15,MAXT=4,MAXR=4,MAXTL=3,RW=2.75,RS=6.1,BASE=15,TMAX=30,BREAK=20,SHT=[3,6,10];
+const BANGS=BD.map((b,i)=>({id:b.id,a:-Math.PI/2+i*2*Math.PI/5}));
+let G=null,raf=0,last=0,W=0,H=0,S=40,cx=0,cy=0,ca=1,sa=0,TH_=0.55,drag=null,rotOff=0,tAll=0;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newGame(){const ord=[];for(let r=0;r<3;r++)ord.push(...shuf(KEYS));
+  const pools={};KEYS.forEach(k=>pools[k]=shuf(QD[k]));
+  G={i:-1,N,safe:100,en:0,streak:0,ok:0,tw:{fw:1,av:1,fc:1,mfa:1,bk:1},rb:0,tl:0,bank:0,used:0,order:ord,pools,phase:'idle',parts:[],lasers:[],floats:[],rings:[],enemies:[],shake:0,flash:0,flashC:'#ff3344',gainPt:0,t:0,T:BASE,hint:0,cardEls:[],q:null};
+  msg.innerHTML='';renderShop();hudUpd();nextQ()}
+const th=()=>TH.find(t=>t.id===G.order[G.i]);
+const bi=t=>BD.findIndex(b=>b.id===t.c);
+const isBoss=()=>(G.i+1)%5===0;
+const upg=()=>BD.reduce((a,b)=>a+G.tw[b.id]-1,0)+G.rb,prot=()=>SHT.filter(x=>upg()>=x).length,avail=()=>Math.max(0,prot()-G.used),baseT=()=>BASE+2*G.tl;
+function nextQ(){G.i++;if(G.i>=N){return endGame(true)}
+  const t=th(),k=t.id,pool=G.pools[k];const raw=pool.pop()||QD[k][0];
+  const idx=shuf([0,1,2,3]);G.q={prompt:raw[0],opts:idx.map(i=>raw[1][i]),ans:idx.indexOf(raw[2]),exp:raw[3],gone:{}};
+  {const b0=baseT(),ex=Math.max(0,Math.min(G.bank,TMAX-b0));G.T=b0+ex;G.bank-=ex}G.t=0;G.phase='play';G.hint=0;msg.innerHTML='';
+  const cnt=2+Math.floor(G.i/4)+(isBoss()?2:0),a0=BANGS[bi(t)].a;
+  G.enemies=[];for(let j=0;j<cnt;j++)G.enemies.push({k,a:a0+(j-(cnt-1)/2)*.2+(Math.random()-.5)*.06,r:RS+Math.random()*.5,rs:RS+Math.random()*.5,ph:Math.random()*6,boss:isBoss()&&j===0,alive:true,hit:0});
+  SX.spawn();renderQuestion();buildCards();hudUpd();renderShop()}
+function renderQuestion(){const t=th();qbox.innerHTML=`<div class="th"><svg viewBox="0 0 40 40" aria-hidden="true">${IC['t_'+t.id]}</svg><span>Câu ${G.i+1}/${N} · Mối đe doạ: <b>${t.n}</b> · Khắc chế: ${E(BD[bi(t)].n)}</span>${isBoss()?'<span class="boss">Thủ lĩnh</span>':''}</div><div class="p">${E(G.q.prompt)}</div><div class="tp3-tm" aria-hidden="true"><i id="tp3Tm"></i></div>`}
+function buildCards(){cards.innerHTML='';G.cardEls=[];const o=G.q.opts;
+  o.forEach((txt,k)=>{const b=document.createElement('button');b.type='button';b.className='tp3-card';b.dataset.k=k;b.innerHTML=`<b>${'ABCD'[k]}</b><span>${E(txt)}</span>`;b.onclick=()=>pickAns(k);cards.appendChild(b);G.cardEls.push(b)});
+  layoutCards(true)}
+function layoutCards(first){const w=cards.clientWidth||W,h=cards.clientHeight||H,wide=w>=760,cw=wide?w*.30:w*.47;
+  G.cardEls.forEach((b,k)=>{const ch=b.offsetHeight||70;b._h=ch;
+    if(wide){b.style.left=(w*.05+k*(w*.225))+'px';b._d=k*.35*ch}else{b.style.left=(k%2?w*.51:w*.02)+'px';b._d=(k>=2?1.15*ch:0)+(k%2?.35*ch:0)}});
+  G.dist=h+Math.max(...G.cardEls.map(b=>b._h+b._d));if(first)moveCards()}
+function moveCards(){if(!G)return;const p=Math.min(1,G.t/G.T);G.cardEls.forEach(b=>{const y=-b._h-b._d+G.dist*p;b.style.transform=`translateY(${y.toFixed(1)}px)`})}
+/* ---------- luật chơi ---------- */
+function pickAns(k){if(!G||G.phase!=='play'||G.q.gone[k])return;const ok=k===G.q.ans;resolve(ok,k)}
+function resolve(ok,picked){if(G.phase!=='play')return;G.phase='resolve';G.picked=picked;const t=th(),ti=bi(t),L=G.tw[t.c],alive=G.enemies.filter(e=>e.alive);
+  G.cardEls.forEach((b,k)=>{b.disabled=true;b.classList.toggle('good',k===G.q.ans);if(k===picked&&!ok)b.classList.add('bad');if(k!==G.q.ans&&k!==picked)b.classList.add('gone')});
+  G.cardEls.forEach(b=>{b.style.transition='transform .35s';});
+  let title,cls,extra='';
+  if(ok){G.ok++;G.streak++;{const left=Math.max(0,G.T-G.t);G.bank=Math.min(TMAX-baseT(),G.bank+left);G.bankGain=Math.round(left)}const sp=Math.ceil(3*Math.max(0,G.T-G.t)/G.T),gain=4+sp+(G.streak>=3?2:0)+(isBoss()?3:0)+(L-1);G.en+=gain;G.gainPt+=1+(isBoss()?2:0);
+    const heal=Math.min(100-G.safe,Math.round(1.5*G.rb));G.safe+=heal;
+    alive.forEach((e,j)=>setTimeout(()=>{if(!G||!e.alive)return;fireAt(ti,e);},j*130+80));
+    title='Tiêu diệt! Đúng rồi';cls='ok';extra=`<p>Năng lượng <b>+${gain}</b>${G.bankGain>0?` · cộng dồn <b>+${G.bankGain} giây</b> cho các câu sau (tối đa ${TMAX} giây mỗi câu)`:''}${G.streak>=3?' (chuỗi đúng liên tiếp)':''}${heal?` · robot sửa chữa <b>+${heal}</b> an toàn`:''}.</p>`;floatTxt(0,0,0.5,'+'+gain+' năng lượng','#ffd23f')}
+  else if(avail()>0){G.streak=0;G.used++;alive.forEach((e,j)=>setTimeout(()=>{if(G&&e.alive)fireAt(ti,e)},j*140+80));G.shake=.15;try{SX.up()}catch(e){}title=picked==null?'Thẻ rơi qua, nhưng khiên đã bảo vệ':'Chưa đúng, nhưng khiên đã bảo vệ';cls='ok';extra=`<p>Nhờ nâng cấp tháp và robot, <b>khiên bảo vệ đã chặn lần sai này</b>: không kẻ địch nào lọt vào. Còn <b>${avail()}</b> lần được bảo vệ.</p>`;floatTxt(0,0,2.6,'Khiên bảo vệ','#7ef0ad')}
+  else{G.streak=0;const kill=Math.min(alive.length,(L-1)+G.rb);
+    for(let j=0;j<kill;j++)setTimeout(()=>{if(!G)return;const e=alive[j];if(e&&e.alive)fireAt(ti,e)},j*160+80);
+    const rest=alive.slice(kill);let dmg=0;rest.forEach(e=>{dmg+=e.boss?18:9});
+    setTimeout(()=>{if(!G)return;rest.forEach((e,j)=>setTimeout(()=>breach(e,ti),j*120));
+      G.safe=Math.max(0,G.safe-dmg);hudUpd()},kill*160+450);
+    title=picked==null?'Thẻ đã rơi qua màn hình':'Chưa đúng';cls='no';
+    extra=`<p>${kill?`Tháp và robot chặn được <b>${kill}</b> kẻ địch. `:''}${rest.length?`<b>${rest.length}</b> kẻ địch xuyên qua phòng thủ, an toàn <b>-${dmg}</b>.`:'Không kẻ địch nào lọt vào!'}</p>`}
+  G.q.gone={};const pan=document.createElement('div');pan.className='tp3-pan '+cls;
+  pan.innerHTML=`<h3>${title}</h3><p>Đáp án đúng: <b>${'ABCD'[G.q.ans]}. ${E(G.q.opts[G.q.ans])}</b></p><div class="ex">${E(G.q.exp)}</div>${extra}<button type="button" class="btn primary" id="tp3Nx">Câu tiếp theo (Enter)</button><p class="kh-small" id="tp3Br" style="margin:0;opacity:.85">Thời gian nâng cấp: <b>${BREAK}</b> giây. Dùng năng lượng ở thanh phía dưới để nâng cấp tháp và robot.</p>`;
+  msg.innerHTML='';msg.appendChild(pan);const nx=pan.querySelector('#tp3Nx');nx.onclick=goNext;setTimeout(()=>{try{nx.focus({preventScroll:true})}catch(e){}},60);
+  G.resT=0;hudUpd();renderShop()}
+function goNext(){if(!G||G.phase!=='resolve')return;G.phase='wait';cards.innerHTML='';msg.innerHTML='';if(G.safe<=0)return endGame(false);nextQ()}
+function endGame(win){G.phase='end';cards.innerHTML='';qbox.innerHTML='';const d=TP.D();d.runs3=(d.runs3||0)+1;d.b3=Math.max(d.b3||0,G.ok);
+  let g=G.gainPt+(win?5:0),mat=0,first=false;d.pt+=g;
+  if(win){d.win3=(d.win3||0)+1;mat=TP.gainMat(8);if(d.win3===1){first=true;FG.stone=(FG.stone||0)+10}}
+  try{TP.save()}catch(e){}win?SX.win():SX.lose();if(win)burstAll();
+  const pan=document.createElement('div');pan.className='tp3-pan '+(win?'ok':'no');
+  pan.innerHTML=`<h3>${win?'Thành phố được bảo vệ!':'Thành phố thất thủ'}</h3><p>Em trả lời đúng <b>${G.ok}/${Math.min(N,G.i+(win?0:1))}</b> câu · An toàn còn <b>${Math.max(0,Math.round(G.safe))}</b>/100.</p><p>Nhận <b>+${g} điểm phòng thủ</b>${win?(mat?`, <b>+${mat} vật liệu xây dựng</b>`:', hôm nay đã đủ vật liệu từ trò này'):''}${first?', <b>+10 Xu Vàng</b> cho lần thắng đầu tiên':''}.</p><div class="fbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="tp3Again">Chơi lại</button><button type="button" class="btn" id="tp3Quit">Đóng</button></div>`;
+  msg.innerHTML='';msg.appendChild(pan);pan.querySelector('#tp3Again').onclick=intro;pan.querySelector('#tp3Quit').onclick=close;setTimeout(()=>{try{pan.querySelector('#tp3Again').focus({preventScroll:true})}catch(e){}},60);hudUpd()}
+/* ---------- nâng cấp bằng năng lượng ---------- */
+const cost={tw:l=>5*l,rb:l=>6*(l+1),tl:l=>10*(l+1),hint:()=>4,fix:()=>15};
+function renderShop(){if(!G){shop.innerHTML='';return}const en=G.en,play_=G.phase==='play',cur=G.phase!=='end'&&G.i>=0&&G.i<N?th():null;let h='';
+  BD.forEach(b=>{const L=G.tw[b.id],c=cost.tw(L),max=L>=MAXT,isCur=cur&&cur.c===b.id;h+=`<button type="button" class="tp3-sh ${isCur?'act':''}" data-up="tw:${b.id}" ${max||en<c?'disabled':''} aria-label="Nâng cấp ${b.n}, cấp ${L}${max?', đã tối đa':', cần '+c+' năng lượng'}"><svg viewBox="0 0 40 40" aria-hidden="true">${IC[b.id]}</svg><span>${b.n}</span><span>Cấp ${L}/${MAXT}</span><em>${max?'Tối đa':'⚡'+c}</em></button>`});
+  const R=G.rb,TL=G.tl;
+  h+=`<button type="button" class="tp3-sh" data-up="rb" ${R>=MAXR||en<cost.rb(R)?'disabled':''}><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="12" width="20" height="16" rx="4" fill="#6fa0ff"/><rect x="14" y="5" width="12" height="9" rx="3" fill="#9fc0ff"/><circle cx="17" cy="9" r="1.8" fill="#222"/><circle cx="23" cy="9" r="1.8" fill="#222"/><rect x="12" y="29" width="6" height="7" fill="#445a78"/><rect x="22" y="29" width="6" height="7" fill="#445a78"/></svg><span>Robot</span><span>${1+R} con</span><em>${R>=MAXR?'Tối đa':'⚡'+cost.rb(R)}</em></button>`;
+  h+=`<button type="button" class="tp3-sh" data-up="tl" ${TL>=MAXTL||en<cost.tl(TL)?'disabled':''}><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="#fff" stroke="#6fa0ff" stroke-width="3"/><path d="M20 22V14M20 22l6 3" stroke="#2b2b33" stroke-width="2.6" stroke-linecap="round"/><rect x="16" y="4" width="8" height="4" fill="#6fa0ff"/></svg><span>Gia hạn giờ</span><span>${BASE+2*TL}→${BASE+2*TL+2}s</span><em>${TL>=MAXTL?'Tối đa':'⚡'+cost.tl(TL)}</em></button>`;
+  h+=`<button type="button" class="tp3-sh" data-up="hint" ${!play_||en<cost.hint()||G.hint>=2?'disabled':''}><svg viewBox="0 0 40 40" aria-hidden="true">${IC.idea||'<circle cx="20" cy="18" r="10" fill="#ffd23f"/><rect x="15" y="28" width="10" height="4" fill="#9aa3bf"/>'}</svg><span>Gợi ý (H)</span><span>Gạt đáp án sai</span><em>⚡${cost.hint()}</em></button>`;
+  h+=`<button type="button" class="tp3-sh" data-up="fix" ${en<cost.fix()||G.safe>=100||G.phase==='end'?'disabled':''}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="#2ea66a"/><path d="M20 12v14M13 19h14" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg><span>Sửa thành</span><span>+20 an toàn</span><em>⚡${cost.fix()}</em></button>`;
+  shop.innerHTML=h;shop.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>upgrade(b.dataset.up))}
+function upgrade(k){if(!G||G.phase==='end')return;const[ty,id]=k.split(':');let c=0,ok=false,tx=null;
+  if(ty==='tw'){const L=G.tw[id];c=cost.tw(L);if(L<MAXT&&G.en>=c){G.en-=c;G.tw[id]=L+1;ok=true;tx=BANGS[BD.findIndex(b=>b.id===id)]}}
+  else if(ty==='rb'){c=cost.rb(G.rb);if(G.rb<MAXR&&G.en>=c){G.en-=c;G.rb++;ok=true}}
+  else if(ty==='tl'){c=cost.tl(G.tl);if(G.tl<MAXTL&&G.en>=c){G.en-=c;G.tl++;ok=true;if(G.phase==='play'){G.T=Math.min(TMAX,G.T+2)}}}
+  else if(ty==='hint'){c=cost.hint();if(G.phase==='play'&&G.en>=c&&G.hint<2){const w=[0,1,2,3].filter(i=>i!==G.q.ans&&!G.q.gone[i]);if(w.length>1){const i=w[(Math.random()*w.length)|0];G.q.gone[i]=1;const b=G.cardEls[i];b.disabled=true;b.classList.add('gone');G.en-=c;G.hint++;ok=true;SX.tick()}}}
+  else if(ty==='fix'){c=cost.fix();if(G.en>=c&&G.safe<100){G.en-=c;G.safe=Math.min(100,G.safe+20);ok=true}}
+  if(ok){if(ty!=='hint')SX.up();upFx(ty,id);hudUpd();renderShop()}}
+function upFx(ty,id){const i=BD.findIndex(b=>b.id===id);let x=0,y=0;if(ty==='tw'){x=Math.cos(BANGS[i].a)*2.5;y=Math.sin(BANGS[i].a)*2.5}
+  for(let j=0;j<22;j++)G.parts.push(part(x,y,1.6+Math.random()*.4,'#ffd23f',2.2));G.rings.push({x,y,r:.2,life:.6,c:'#ffd23f'});floatTxt(x,y,2.4,ty==='tw'?'Nâng cấp!':ty==='rb'?'Robot mới!':ty==='tl'?'+2 giây':ty==='fix'?'Sửa thành':'Gợi ý','#ffd23f')}
+/* ---------- hiệu ứng ---------- */
+const part=(x,y,z,c,sp)=>({x,y,z,vx:(Math.random()-.5)*sp,vy:(Math.random()-.5)*sp,vz:Math.random()*sp*1.2,c,life:.7+Math.random()*.5,t:0});
+function floatTxt(x,y,z,txt,c){G.floats.push({x,y,z,txt,c,t:0,life:1.4})}
+function fireAt(ti,e){if(!G||!e.alive)return;const L=G.tw[BD[ti].id],tx=Math.cos(BANGS[ti].a)*2.5,ty=Math.sin(BANGS[ti].a)*2.5,ex=Math.cos(e.a)*e.r,ey=Math.sin(e.a)*e.r;
+  G.lasers.push({x0:tx,y0:ty,z0:1.5+.35*L,x1:ex,y1:ey,z1:.6,c:BD[ti].col,t:0,life:.28+L*.02,w:2+L});SX.fire();BANGS[ti].glow=.5;
+  e.alive=false;setTimeout(()=>{if(!G)return;SX.boom();setTimeout(SX.kill,60);const n=18+L*5;for(let j=0;j<n;j++)G.parts.push(part(ex,ey,.6,j%2?BD[ti].col:'#fff',3.2+L*.4));G.rings.push({x:ex,y:ey,r:.1,life:.5,c:BD[ti].col});floatTxt(ex,ey,1.2,'Tiêu diệt','#8cf0b6');G.shake=Math.max(G.shake,.12)},110)}
+function breach(e,ti){if(!G||!e.alive)return;e.alive=false;const x=Math.cos(e.a)*RW,y=Math.sin(e.a)*RW;SX.breach();G.shake=.6;G.flash=.55;
+  for(let j=0;j<26;j++)G.parts.push(part(x,y,.5,j%2?'#ff5a5f':'#ffb300',4));G.rings.push({x,y,r:.1,life:.7,c:'#ff5a5f'});floatTxt(x,y,1.4,'Xuyên qua!','#ff6b73')}
+function burstAll(){for(let k=0;k<5;k++)setTimeout(()=>{if(!G)return;const a=Math.random()*6.28,r=Math.random()*2;for(let j=0;j<28;j++)G.parts.push(part(Math.cos(a)*r,Math.sin(a)*r,1.5+Math.random(),['#ffd23f','#7ef0ad','#6fa0ff','#ff7ab8'][j%4],4));SX.up()},k*260)}
+function hudUpd(){if(!G)return;const nx=SHT.find(x=>x>upg()),sh=[0,1,2].map(i=>i<avail()?'●':i<prot()?'○':'·').join(' ');hud.innerHTML=`<div class="r"><span>An toàn <b>${Math.max(0,Math.round(G.safe))}</b>/100</span><span>⚡ <b>${G.en}</b></span><span title="Số lần trả lời sai được bảo vệ hoàn toàn">Khiên <b>${sh}</b></span><span>Giờ dồn <b>${Math.round(G.bank)}s</b></span></div><div class="tp3-bar" role="progressbar" aria-valuenow="${Math.round(G.safe)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(0,G.safe)}%"></i></div><div class="r" style="opacity:.8;font-size:11.5px"><span>${nx?`Còn ${nx-upg()} nâng cấp nữa để thêm 1 lần sai được bảo vệ`:'Khiên bảo vệ đã đạt tối đa (3 lần sai)'}</span></div>`}
+/* ---------- đồ hoạ 3D giả lập (chiếu đẳng cự có xoay, vẽ từ xa tới gần) ---------- */
+function proj(x,y,z){const rx=x*ca-y*sa,ry=x*sa+y*ca;return[cx+(rx-ry)*.866*S,cy+(rx+ry)*.5*S-z*S*.95,rx+ry]}
+const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16),r=Math.min(255,(n>>16&255)*f)|0,g=Math.min(255,(n>>8&255)*f)|0,b=Math.min(255,(n&255)*f)|0;return`rgb(${r},${g},${b})`};
+function poly(pts,fill,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function box(x,y,w,d,h,z0,col,glow){const hx=w/2,hy=d/2,c=[[x-hx,y-hy],[x+hx,y-hy],[x+hx,y+hy],[x-hx,y+hy]],tp=c.map(p=>proj(p[0],p[1],z0+h)),bt=c.map(p=>proj(p[0],p[1],z0)),N4=[[0,-1],[1,0],[0,1],[-1,0]];
+  for(let i=0;i<4;i++){const n=N4[i],r0=n[0]*ca-n[1]*sa,r1=n[0]*sa+n[1]*ca;if(r0+r1>.001){const f=r0>r1?.82:.62;poly([bt[i],bt[(i+1)%4],tp[(i+1)%4],tp[i]],sh(col,f),'rgba(0,0,0,.25)')}}
+  poly(tp,sh(col,glow?1.35:1.1),'rgba(255,255,255,.25)')}
+function shadow(x,y,r){const p=proj(x,y,0);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(p[0],p[1],r*S*.9,r*S*.45,0,0,7);ctx.fill()}
+function billboard(k,x,y,z,size,alpha){const im=img(k);if(!im.complete||!im.naturalWidth)return;const p=proj(x,y,z),s=size*S;ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(im,p[0]-s/2,p[1]-s/2,s,s);ctx.globalAlpha=1}
+function drawTower(i){const b=BANGS[i],L=G.tw[BD[i].id],x=Math.cos(b.a)*2.5,y=Math.sin(b.a)*2.5,col=BD[i].col,h=1.3+.3*L,act=G.phase==='play'&&th().c===BD[i].id;
+  shadow(x,y,.8);box(x,y,.95,.95,.35,0,'#53607f');box(x,y,.7,.7,h,.35,'#7886a8');box(x,y,.95,.95,.25,.35+h,col,b.glow>0||act);box(x,y,.5,.5,.3,.6+h,sh(col,.8).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,r,g,bb)=>'#'+[r,g,bb].map(v=>(+v).toString(16).padStart(2,'0')).join('')),true);
+  for(let j=0;j<L;j++){const q=proj(x,y,.5+j*.3);ctx.fillStyle='#ffd23f';ctx.fillRect(q[0]-3,q[1]-1,6,3)}
+  billboard(BD[i].id,x,y,1.25+h+.45+Math.sin(tAll*3+i)*.04,1.0);
+  if(act){const q=proj(x,y,.02);ctx.strokeStyle='rgba(255,210,63,'+(.5+.4*Math.sin(tAll*6))+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(q[0],q[1],1.0*S,.5*S,0,0,7);ctx.stroke()}}
+function drawRobot(j){const n=1+G.rb,a=tAll*.55+j*(2*Math.PI/n),r=1.55,x=Math.cos(a)*r,y=Math.sin(a)*r,step=Math.sin(tAll*9+j)*.08;shadow(x,y,.35);
+  box(x-.1,y,.12,.12,.28+step,0,'#445a78');box(x+.1,y,.12,.12,.28-step,0,'#445a78');box(x,y,.38,.3,.34,.28,'#6fa0ff');box(x,y,.28,.26,.22,.62,'#9fc0ff');
+  const e=proj(x,y,.76);ctx.fillStyle='#ffe66b';ctx.beginPath();ctx.arc(e[0],e[1],2.6,0,7);ctx.fill();ctx.strokeStyle='#cfe0ff';ctx.lineWidth=1.5;const a0=proj(x,y,.84),a1=proj(x,y,1.02);ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.fillStyle='#ff5a5f';ctx.beginPath();ctx.arc(a1[0],a1[1],2,0,7);ctx.fill()}
+function drawEnemy(e){const x=Math.cos(e.a)*e.r,y=Math.sin(e.a)*e.r,bob=Math.sin(tAll*4+e.ph)*.1,s=e.boss?2.1:1.3;shadow(x,y,.4*s);
+  if(e.boss){const p=proj(x,y,.7);ctx.fillStyle='rgba(255,60,70,.22)';ctx.beginPath();ctx.arc(p[0],p[1],S*1.1,0,7);ctx.fill()}
+  billboard('t_'+e.k,x,y,.55*s+bob,s)}
+function drawScene(){const items=[];
+  items.push({d:-999,f:()=>{const pts=[];for(let i=0;i<5;i++){const a=BANGS[i].a;pts.push([Math.cos(a)*3.15,Math.sin(a)*3.15])}
+    const top=pts.map(p=>proj(p[0],p[1],0)),bot=pts.map(p=>proj(p[0],p[1],-.35));for(let i=0;i<5;i++){const j=(i+1)%5;const nx=(pts[i][0]+pts[j][0])/2,ny=(pts[i][1]+pts[j][1])/2,rx=nx*ca-ny*sa,ry=nx*sa+ny*ca;if(rx+ry>0)poly([bot[i],bot[j],top[j],top[i]],'#232d5c','rgba(0,0,0,.4)')}
+    poly(top,'#2f3d78','rgba(130,170,255,.55)');const t2=[];for(let i=0;i<5;i++){t2.push(proj(Math.cos(BANGS[i].a)*2.0,Math.sin(BANGS[i].a)*2.0,.01))}poly(t2,'#3b4b8f','rgba(130,170,255,.35)');
+    ctx.strokeStyle='rgba(130,170,255,.18)';ctx.lineWidth=1;for(let k=-3;k<=3;k++){const a=proj(k*.8,-3,.01),b=proj(k*.8,3,.01);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();const c2=proj(-3,k*.8,.01),d2=proj(3,k*.8,.01);ctx.beginPath();ctx.moveTo(c2[0],c2[1]);ctx.lineTo(d2[0],d2[1]);ctx.stroke()}}});
+  for(let i=0;i<5;i++){const j=(i+1)%5,x=(Math.cos(BANGS[i].a)+Math.cos(BANGS[j].a))*1.25,y=(Math.sin(BANGS[i].a)+Math.sin(BANGS[j].a))*1.25,ang=Math.atan2(y,x),len=2.9,w=len,d=.2,cs=Math.cos(ang),sn=Math.sin(ang);
+    const damaged=G.flash>.2;items.push({d:proj(x,y,0)[2],f:()=>{const wx=Math.abs(sn)>Math.abs(cs)?[.2,len*.9]:[len*.9,.2];box(x,y,wx[0],wx[1],.55,0,damaged?'#8d4a52':'#8a97bb')}})}
+  items.push({d:proj(0,0,0)[2],f:()=>{shadow(0,0,1.1);const c=G.safe>60?'#3ddc97':G.safe>30?'#ffb300':'#ff4d5a';box(0,0,1.5,1.5,1.1,0,'#6c7bb0');box(0,0,1.05,1.05,.5,1.1,'#8696cf');box(0,0,.6,.6,.35,1.6,c,true);const p=proj(0,0,2.25),pp=.5+.5*Math.sin(tAll*3);ctx.fillStyle=c;ctx.globalAlpha=.5+.3*pp;ctx.beginPath();ctx.arc(p[0],p[1],S*.22,0,7);ctx.fill();ctx.globalAlpha=1;billboard('av',0,0,2.85,.7)}});
+  for(let i=0;i<5;i++)items.push({d:proj(Math.cos(BANGS[i].a)*2.5,Math.sin(BANGS[i].a)*2.5,0)[2],f:()=>drawTower(i)});
+  for(let j=0;j<1+G.rb;j++){const n=1+G.rb,a=tAll*.55+j*(2*Math.PI/n);items.push({d:proj(Math.cos(a)*1.55,Math.sin(a)*1.55,0)[2],f:()=>drawRobot(j)})}
+  G.enemies.forEach(e=>{if(e.alive)items.push({d:proj(Math.cos(e.a)*e.r,Math.sin(e.a)*e.r,0)[2],f:()=>drawEnemy(e)})});
+  items.sort((a,b)=>a.d-b.d);items.forEach(it=>it.f())}
+function drawFx(){G.lasers.forEach(l=>{const p=Math.min(1,l.t/l.life),a=proj(l.x0,l.y0,l.z0),b=proj(l.x1,l.y1,l.z1);ctx.strokeStyle=l.c;ctx.globalAlpha=1-p;ctx.lineWidth=l.w+3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=l.w*.5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalAlpha=1});
+  G.rings.forEach(r=>{const p=proj(r.x,r.y,.1),k=r.t/r.life;ctx.strokeStyle=r.c;ctx.globalAlpha=Math.max(0,1-k);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p[0],p[1],(r.r+k*1.6)*S,(r.r+k*1.6)*S*.5,0,0,7);ctx.stroke();ctx.globalAlpha=1});
+  G.parts.forEach(q=>{const p=proj(q.x,q.y,q.z),k=q.t/q.life;ctx.globalAlpha=Math.max(0,1-k);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1,3.2*(1-k)),0,7);ctx.fill();ctx.globalAlpha=1});
+  G.floats.forEach(f=>{const p=proj(f.x,f.y,f.z+f.t*.7),k=f.t/f.life;ctx.globalAlpha=Math.max(0,1-k);ctx.font='800 14px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.txt,p[0],p[1]);ctx.fillStyle=f.c;ctx.fillText(f.txt,p[0],p[1]);ctx.globalAlpha=1})}
+const STARS=Array.from({length:60},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.4+.3,p:Math.random()*6}));
+function draw(){if(!G)return;const dpr=Math.min(2,devicePixelRatio||1);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  STARS.forEach(s=>{ctx.globalAlpha=.4+.4*Math.sin(tAll*2+s.p);ctx.fillStyle='#fff';ctx.fillRect(s.x*W,s.y*H,s.r,s.r)});ctx.globalAlpha=1;
+  ctx.save();if(G.shake>0&&!REDUCE){ctx.translate((Math.random()-.5)*G.shake*14,(Math.random()-.5)*G.shake*14)}
+  const th0=TH_+rotOff+(REDUCE?0:Math.sin(tAll*.25)*.25);ca=Math.cos(th0);sa=Math.sin(th0);drawScene();drawFx();ctx.restore();
+  if(G.flash>0){ctx.fillStyle='rgba(255,40,60,'+Math.min(.45,G.flash*.7)+')';ctx.fillRect(0,0,W,H)}}
+function update(dt){if(!G)return;tAll+=dt;
+  if(G.phase==='play'){const was=Math.floor(G.t);G.t+=dt;moveCards();const left=G.T-G.t,tm=document.getElementById('tp3Tm');if(tm){tm.style.transform='scaleX('+Math.max(0,left/G.T)+')';tm.style.background=left<3?'#ff5a5f':left<5?'#ffb300':'#4cd97b'}
+    if(left<3.2&&Math.floor(G.t)>was&&left>0)SX.tick();
+    const p=Math.min(1,G.t/(G.T*.95));G.enemies.forEach(e=>{if(e.alive)e.r=e.rs-(e.rs-(RW+.55))*p});
+    if(G.t>=G.T)resolve(false,null)}
+  else if(G.phase==='resolve'){G.resT=(G.resT||0)+dt;{const b=document.getElementById('tp3Br');if(b)b.innerHTML='Thời gian nâng cấp: <b>'+Math.max(0,Math.ceil(BREAK-G.resT))+'</b> giây. Dùng năng lượng ở thanh phía dưới để nâng cấp tháp và robot.'}if(G.resT>=BREAK)goNext();G.enemies.forEach(e=>{if(e.alive&&!G.q.ok)e.r=Math.max(RW+.2,e.r-dt*2.2)})}
+  G.parts=G.parts.filter(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vz-=6*dt;if(q.z<0){q.z=0;q.vz*=-.3}return q.t<q.life});
+  G.lasers=G.lasers.filter(l=>(l.t+=dt)<l.life);G.rings=G.rings.filter(r=>(r.t=(r.t||0)+dt)<r.life);G.floats=G.floats.filter(f=>(f.t+=dt)<f.life);
+  BANGS.forEach(b=>{if(b.glow>0)b.glow-=dt});if(G.shake>0)G.shake-=dt*1.6;if(G.flash>0)G.flash-=dt*1.4}
+function loop(ts){raf=0;if(el.hidden||!G)return;const dt=Math.min(.05,((ts-last)/1000)||0);last=ts;update(dt);draw();raf=requestAnimationFrame(loop)}
+function kick(){if(!raf&&!el.hidden){last=performance.now();raf=requestAnimationFrame(loop)}}
+function resize(){const r=play.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(100,r.width);H=Math.max(100,r.height);cv.width=W*dpr;cv.height=H*dpr;cx=W/2;cy=H*.52;S=Math.min(W/12.5,H/8);if(G&&G.phase==='play')layoutCards(false);draw()}
+addEventListener('resize',()=>{if(!el.hidden)resize()});
+/* kéo để xoay mô hình */
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,o:rotOff};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(drag){rotOff=drag.o+(e.clientX-drag.x)*.01;if(!raf)draw()}});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{drag=null}));
+/* mở, đóng, hướng dẫn */
+function intro(){G=null;cards.innerHTML='';qbox.innerHTML='';shop.innerHTML='';hud.innerHTML='';const d=TP.D();
+  msg.innerHTML=`<div class="tp3-pan"><h3>Thành Phố Lá Chắn 3D</h3><p>Thành phố số của em có <b>5 tháp canh</b> và các <b>robot</b> bảo vệ. Mỗi câu hỏi ứng với một mối đe doạ đang tiến tới. <b>Thẻ đáp án rơi xuống</b>: chạm thẻ đúng trước khi hết giờ (<b>${BASE} giây mỗi câu</b>) để tháp tiêu diệt kẻ địch.</p><p><b>Trả lời sớm</b> thì số giây còn lại được <b>cộng dồn cho các câu sau</b> (mỗi câu tối đa ${TMAX} giây). Sau mỗi câu có <b>${BREAK} giây nâng cấp</b>: dùng năng lượng ⚡ để nâng cấp tháp, thêm robot, gia hạn giờ, gạt đáp án sai, sửa thành. Nâng cấp càng nhiều, phòng thủ càng khoẻ: đủ ${SHT[0]} nâng cấp thì <b>được bảo vệ 1 lần sai</b>, ${SHT[1]} nâng cấp thì 2 lần, ${SHT[2]} nâng cấp thì 3 lần. Lần sai được bảo vệ thì không kẻ địch nào lọt vào.</p><p>Có ${N} câu, mỗi 5 câu có thủ lĩnh. Phím <b>1–4</b> chọn thẻ, <b>H</b> gợi ý, <b>Enter</b> sang câu tiếp, kéo mô hình để xoay.</p><p class="kh-small" style="opacity:.8">${d.runs3?`Đã chơi ${d.runs3} lần · đúng nhiều nhất ${d.b3}/${N}${d.win3?` · thắng ${d.win3} lần`:''}.`:'Chưa chơi lần nào.'}</p><button type="button" class="btn primary" id="tp3Go">Bắt đầu</button></div>`;
+  const g=msg.querySelector('#tp3Go');g.onclick=()=>{rotOff=0;newGame();kick()};setTimeout(()=>{try{g.focus({preventScroll:true})}catch(e){}},60);
+  G=null;const c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+  /* vẽ thành phố nền khi chưa chơi */
+  G={i:0,N,safe:100,en:0,streak:0,ok:0,tw:{fw:1,av:1,fc:1,mfa:1,bk:1},rb:0,tl:0,bank:0,used:0,order:KEYS.slice(),pools:{},phase:'idle',parts:[],lasers:[],floats:[],rings:[],enemies:[],shake:0,flash:0,t:0,T:BASE,cardEls:[],q:null};kick()}
+function close(){el.hidden=true;if(raf)cancelAnimationFrame(raf);raf=0;G=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+document.getElementById('tp3X').onclick=close;
+window.tp3Open=()=>{el.hidden=false;requestAnimationFrame(()=>{resize();intro()})};
+/* bàn phím */
+addEventListener('keydown',e=>{try{if(el.hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+  if(G&&G.phase==='play'){if(/^[1-4]$/.test(k)){e.preventDefault();e.stopImmediatePropagation();pickAns(+k-1);return}
+    if(/^[a-dA-D]$/.test(k)){e.preventDefault();e.stopImmediatePropagation();pickAns(k.toUpperCase().charCodeAt(0)-65);return}
+    if(k==='h'||k==='H'){e.preventDefault();e.stopImmediatePropagation();upgrade('hint');return}}
+  if(k==='Enter'){if(G&&G.phase==='resolve'){e.preventDefault();e.stopImmediatePropagation();goNext();return}
+    const a=document.activeElement;if(a&&a.tagName==='BUTTON')return;const b=msg.querySelector('#tp3Go,#tp3Again');if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}}
+}catch(er){}},true);
+window.__tp3={get G(){return G},update,draw,pickAns,upgrade,QD,newGame,resolve,goNext,KEYS,N};
 })();
 
 </script>
