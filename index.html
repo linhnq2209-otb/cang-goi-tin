@@ -11769,6 +11769,22 @@ const URL_OT=(location.hostname.endsWith('github.io')?'/':'https://linhnq2209-ot
 if(typeof renderTopicCards==='function'){const _r=renderTopicCards;renderTopicCards=function(){const x=_r.apply(this,arguments);try{const b=document.getElementById('tcards');if(b&&!b.querySelector('.ot-entry')){
   b.insertAdjacentHTML('afterbegin','<a class="lt-entry ot-entry" id="otEntry" href="'+URL_OT+'"><b>📚 Ôn tập lý thuyết</b><span>Sơ đồ tư duy, hình minh hoạ, bài tập theo mức. Dùng luôn tài khoản game, không cần đăng nhập lại.</span></a>');}}catch(e){}return x}}
 window.otUrl=URL_OT;
+/* 30/12 bổ sung: nút 📚 Ôn tập trên thanh trên cùng, cạnh Sổ Kỹ Năng (Toa Luyện Tập) — hiểu bản chất trước khi chơi */
+(function(){try{
+  const MANG=/MANG|TVT2|K10B|K11C|giao-thuc/i;
+  const st=document.createElement('style');st.textContent='#otBtn{display:flex;align-items:center;justify-content:center;width:34px;min-width:34px;padding:0;position:relative;text-decoration:none;color:inherit}#otBtn svg{width:19px;height:19px}#otBtn .kn-dot{font-size:9px}body.kt-on #otBtn,html.mon-dia #otBtn{display:none!important}';document.head.appendChild(st);
+  const ref=document.getElementById('knBtn')||document.getElementById('forgeBtn');if(!ref||document.getElementById('otBtn'))return;
+  ref.insertAdjacentHTML('beforebegin','<a class="hbtn" id="otBtn" href="'+URL_OT+'" title="Ôn tập lý thuyết: hiểu bản chất trước khi chơi" aria-label="Ôn tập lý thuyết: hiểu bản chất trước khi chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5Z"/><path d="M12 6v13.5"/></svg><i class="kn-dot" id="otDot" hidden>!</i></a>');
+  const b=document.getElementById('otBtn'),dot=document.getElementById('otDot');
+  const KEY='cgt-ot-xem',hom=()=>new Date().toISOString().slice(0,10);
+  const cap=()=>{let tid='';try{tid=(typeof TOPIC!=='undefined'&&TOPIC&&TOPIC.id)||''}catch(e){}
+    b.href=URL_OT+(MANG.test(tid)?'mang-may-tinh.html':'');
+    let x='';try{x=localStorage.getItem(KEY)||''}catch(e){}
+    const lau=!x||(Date.now()-Date.parse(x))>3*864e5;dot.hidden=!lau;b.classList.toggle('ot-nhac',lau)};
+  b.addEventListener('click',()=>{try{localStorage.setItem(KEY,hom())}catch(e){}});
+  cap();setInterval(cap,4000);document.addEventListener('visibilitychange',cap);
+}catch(e){}})();
+
 })();
 
 /* ================= 30/12/2026 · MỤC 90 (giai đoạn 1): MÀN "THỦ THÀNH TRI THỨC" (bản mẫu)
