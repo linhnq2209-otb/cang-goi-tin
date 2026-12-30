@@ -8612,6 +8612,8 @@ const ITEMS=[
  ['💬','Hộp thư','Câu hỏi và góp ý gửi tới',['chu','gv'],bt('thu')],
  ['🗂️','Kho câu','Nhập Excel, kiểm trùng, duyệt câu AI',['chu','gv'],()=>window.khOpen&&khOpen(),()=>!!window.khOpen],
  ['🛡️','Giám sát','Biên bản làm bài kiểm tra: rời trang, tự nộp',['chu','gv'],ad('kt')],
+ ['⏰','Lịch kiểm tra','Mật mã và giờ mở bài kiểm tra cuối kỳ theo lớp',['chu','gv'],()=>window.ktLichMo&&ktLichMo()],
+ ['📚','Ôn tập','Thống kê đọc tài liệu ôn tập theo lớp',['chu','gv'],()=>{location.href=(window.otUrl||'/tin-hoc/')+'thong-ke.html'}],
  ['🔑','Mã mời','Tạo mã mời, quà, vai trò có hạn',['chu','gv'],ad('mm')],
  ['👥','Vai trò','Người có quyền, lớp và môn phụ trách',['chu'],ad('vt')],
  ['🤖','CLB Robo','Thành viên và mã mời CLB',['chu'],ad('clb')],
@@ -11538,4 +11540,343 @@ var s=document.createElement('style');s.textContent=
 document.head.appendChild(s);
 })();
 </script>
+<script>
+/* ================= KIỂM TRA CUỐI KỲ I · PHẢN BIỆN VỀ AI (25/12/2026, mục 86 · 30/12 thêm mật mã và giờ mở theo lớp, mục 87)
+   20 câu trắc nghiệm, 45 phút, thang điểm 10 (mỗi câu 0,5). Cả 3 khối. Mỗi em làm 1 lần (thầy cô làm thử lại được).
+   Trộn thứ tự câu và phương án theo từng em. Rời trang (đổi tab, chuyển cửa sổ, thoát toàn màn hình): cảnh báo 2 lần, lần 3 tự nộp.
+   Tải lại trang giữa bài: tự nộp phần đã chọn. Đáp án đóng gói, không ở dạng đọc được. Sau khi nộp chỉ hiện điểm, không hiện đáp án.
+   Biên bản ghi vào FG.kt (Giám sát) và FG.ck1. ================= */
+(function(){
+try{if(typeof MON!=='undefined'&&MON&&MON!=='tin')return}catch(e){}
+const CD='Cuối kỳ I · Phản biện AI',DUR=45*60,MAXV=3,SS='cgt-ck1-act';
+const Q=[{"p": "Khảo sát PISA do Bộ GD&ĐT công bố tháng 9/2026 trên gần 7.500 học sinh THCS cho thấy 94% dùng chatbot AI để hỗ trợ học tập. Kết luận nào hợp lí nhất?", "o": ["94% học sinh THCS gian lận khi làm bài.", "AI đã rất phổ biến trong việc học của học sinh THCS.", "Học sinh THPT chắc chắn cũng có tỉ lệ 94%.", "AI làm học sinh THCS học kém đi."]}, {"p": "Khảo sát PISA năm 2026 cho thấy 94% học sinh dùng chatbot AI, nhưng khảo sát chỉ làm trên gần 7.500 học sinh THCS. Vì sao chưa nên dùng ngay số liệu này làm căn cứ cho quy định của một trường THPT?", "o": ["Vì gần 7.500 học sinh là quá ít.", "Vì số liệu do Bộ GD&ĐT công bố.", "Vì khảo sát học sinh THCS, không phải học sinh THPT.", "Vì số liệu được công bố năm 2026."]}, {"p": "Một nghiên cứu theo dõi hơn 26.000 học sinh Trung Quốc: khi dùng AI, điểm bài tập về nhà tăng 18%, nhưng điểm kiểm tra định kì giảm khoảng 20% sau sáu tháng. Cách diễn đạt nào thận trọng nhất?", "o": ["AI chắc chắn làm học sinh kém đi.", "Mọi trường học phải cấm AI ngay.", "Nghiên cứu ở Trung Quốc nên không có giá trị gì.", "Có mối liên hệ giữa việc dùng AI và điểm kiểm tra giảm; cần biết phương pháp nghiên cứu trước khi kết luận AI là nguyên nhân."]}, {"p": "Một nghiên cứu ở Trung Quốc cho thấy: nhóm học sinh chép nguyên lời giải của AI bị giảm điểm kiểm tra, còn nhóm dùng AI như gia sư (chỉ hỏi khi chưa hiểu) vẫn giữ kết quả ổn định. Điều này gợi ý gì?", "o": ["Vấn đề nằm ở cách dùng AI hơn là có dùng hay không.", "AI hoàn toàn vô hại.", "Nghiên cứu tự mâu thuẫn nên bỏ đi.", "Chỉ học sinh giỏi mới nên dùng AI."]}, {"p": "Phần mềm của trường báo bài văn của Minh \"85% do AI viết\". Minh khẳng định tự viết và còn giữ bản nháp viết tay. Cách xử lí công bằng nhất là gì?", "o": ["Cho 0 điểm vì 85% đã vượt ngưỡng quy định.", "Bỏ qua, coi như không có chuyện gì.", "Đối chiếu bản nháp, hỏi đáp trực tiếp với Minh rồi mới kết luận.", "Chạy thêm phần mềm khác và lấy kết quả cao hơn."]}, {"p": "Vì sao phần mềm phát hiện AI có thể báo nhầm một bài tự viết?", "o": ["Vì phần mềm bị nhiễm virus.", "Vì phần mềm chỉ ước lượng xác suất theo mẫu thống kê; văn mạch lạc, dùng cụm từ quen thuộc dễ bị coi là giống văn AI.", "Vì phần mềm chỉ đếm số chữ của bài.", "Vì học sinh viết bằng máy tính chứ không viết tay."]}, {"p": "Chatbot AI tạo ra câu trả lời chủ yếu bằng cách nào?", "o": ["Tra một cuốn sách luôn đúng tuyệt đối.", "Gửi câu hỏi cho chuyên gia thật trả lời.", "Sao chép nguyên văn một trang web.", "Dự đoán từ tiếp theo có khả năng cao nhất dựa trên dữ liệu đã học."]}, {"p": "Chatbot AI tạo câu trả lời bằng cách dự đoán từ tiếp theo có khả năng cao nhất. Vì vậy, học sinh cần ghi nhớ điều gì?", "o": ["Câu trả lời trôi chảy vẫn có thể sai, cần kiểm chứng lại.", "Câu trả lời viết hay thì chắc chắn đúng.", "AI không bao giờ sai với môn Toán.", "AI chỉ sai khi mất kết nối mạng."]}, {"p": "\"Dùng AI làm bài thì sẽ lười nghĩ, rồi thi trượt, rồi thất nghiệp, nên phải cấm AI.\" Lập luận này mắc lỗi gì?", "o": ["Trượt dốc.", "Dựa vào số đông.", "Công kích cá nhân.", "Không mắc lỗi nào."]}, {"p": "\"Chỉ có hai cách: cấm hẳn AI hoặc để học sinh dùng thoải mái.\" Câu này mắc lỗi gì?", "o": ["Trượt dốc.", "Công kích cá nhân.", "Dựa vào số đông.", "Lưỡng phân giả."]}, {"p": "\"Đừng nghe Nam, bạn ấy phản đối cấm AI chỉ vì bạn ấy lười học.\" Câu này mắc lỗi gì?", "o": ["Lưỡng phân giả.", "Trượt dốc.", "Công kích cá nhân.", "Khái quát vội vàng."]}, {"p": "\"Ai cũng dùng AI làm bài hộ, nên việc đó là bình thường.\" Câu này mắc lỗi gì?", "o": ["Công kích cá nhân.", "Dựa vào số đông.", "Trượt dốc.", "Lưỡng phân giả."]}, {"p": "Trường đề xuất: \"Cấm dùng AI làm bài về nhà; bài bị phần mềm báo trên 70% do AI viết thì 0 điểm.\" Ý kiến phản bác nào mạnh nhất?", "o": ["Phần mềm có sai số, có thể phạt oan học sinh tự làm bài.", "Học sinh không thích bị cấm.", "Mua phần mềm thì tốn tiền.", "Giáo viên ngại dùng máy tính."]}, {"p": "Trường đề xuất: \"Cho dùng AI nhưng học sinh phải khai báo phần AI hỗ trợ.\" Ý kiến phản bác nào mạnh nhất?", "o": ["Khai báo làm mất thời gian.", "AI là sản phẩm nước ngoài.", "Phụ huynh không hiểu về AI.", "Học sinh có thể khai báo không trung thực, nên vẫn cần thêm cách kiểm tra trực tiếp."]}, {"p": "Hà Nội yêu cầu học sinh khai báo công cụ AI đã dùng, phần AI hỗ trợ và phần tự làm; việc khai báo không tự động làm tăng hay giảm điểm. Mục đích chính của quy định này là gì?", "o": ["Minh bạch, giúp phân biệt AI hỗ trợ với AI làm hộ.", "Phạt học sinh có dùng AI.", "Quảng cáo cho các công cụ AI.", "Để AI chấm bài thay giáo viên."]}, {"p": "Đề xuất nào cụ thể và kiểm tra được hiệu quả nhất?", "o": ["\"Học sinh nên dùng AI một cách hợp lí.\"", "\"Nhà trường cần quan tâm hơn đến vấn đề AI.\"", "\"Bài kiểm tra trên lớp không dùng thiết bị; bài dự án được dùng AI kèm khai báo; giáo viên hỏi đáp 3 phút mỗi bài để xác minh.\"", "\"Mọi người cùng cố gắng vì một môi trường học tập tốt.\""]}, {"p": "Khi viết bài phản biện, em nên làm gì với ý kiến trái chiều?", "o": ["Bỏ qua để bài viết gọn hơn.", "Nêu công bằng ý mạnh nhất của phía kia, rồi phản bác bằng lí lẽ hoặc điều chỉnh quan điểm của mình.", "Chế giễu để bài viết thêm hấp dẫn.", "Chỉ nhắc qua một câu cho có."]}, {"p": "Cô giáo thấy một học sinh học lực trung bình nộp bài về nhà \"hoàn hảo\" bất thường. Bước tiếp theo hợp lí nhất là gì?", "o": ["Kết luận ngay là học sinh dùng AI gian lận.", "Hỏi học sinh giải thích cách làm hoặc cho làm một bài tương tự trên lớp để xác minh.", "Khen và cho điểm 10.", "Báo phụ huynh để phạt."]}, {"p": "Trên mạng lan truyền video một hiệu trưởng tuyên bố \"cấm tuyệt đối AI, ai dùng sẽ bị đuổi học\". Trước khi chia sẻ, em nên làm gì đầu tiên?", "o": ["Chia sẻ ngay để bạn bè biết.", "Viết bình luận chỉ trích.", "Kiểm tra nguồn gốc và đối chiếu với kênh chính thức của trường, vì video có thể là deepfake.", "Tải về rồi cắt ghép lại cho vui."]}, {"p": "Bạn Lan dán bảng điểm có họ tên, số điện thoại của cả lớp vào một chatbot để nhờ phân tích. Rủi ro lớn nhất là gì?", "o": ["Chatbot phân tích quá chậm.", "Máy tính bị chậm đi.", "Bảng điểm bị sai định dạng.", "Lộ thông tin cá nhân của bạn bè khi chưa được sự đồng ý của họ."]}];
+const ENC='E38UEB9PSwIBEgAeFnpiGAEBQ1gdDQIcEgZkbgscDVFHERweEAIaaH0UEB1PSwMBEgEeFnliGAIBQ1hs',KEY='HN80-ck1-2026';
+const dap=()=>{const b=atob(ENC);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b.charCodeAt(i)^KEY.charCodeAt(i%KEY.length));return JSON.parse(s)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss=s=>{s=Math.max(0,s|0);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const diemTxt=d=>String(d).replace('.',',');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isStaff=()=>{try{return['chu','gv','trolY','gvlao','gven'].includes(localStorage.getItem('cgt-vt')||'')}catch(e){return false}};
+const save=()=>{try{fSave()}catch(e){}try{window.cgtSync&&cgtSync.push&&setTimeout(()=>cgtSync.push(),600)}catch(e){}};
+const getFG=()=>{try{return FG}catch(e){return null}};
+
+const css=document.createElement('style');css.textContent=`
+.ck-ov{position:fixed;inset:0;z-index:2147483000;background:#f4f7fb;color:#1d2433;overflow:auto;font:500 16px/1.5 var(--body,system-ui,sans-serif);color-scheme:light}
+.ck-ov[hidden]{display:none}
+.ck-wrap{max-width:780px;margin:0 auto;padding:16px 14px 120px}
+.ck-head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#1f3f8f;color:#fff;padding:10px 14px;border-radius:0 0 14px 14px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.ck-head b{font-size:15px;letter-spacing:.3px}.ck-t{font:700 20px/1 ui-monospace,Menlo,monospace}.ck-head small{opacity:.9;font-size:13px}
+.ck-q{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:14px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ck-q h3{margin:0 0 10px;font:700 16px/1.5 var(--body,system-ui,sans-serif);color:#1d2433;user-select:none;-webkit-user-select:none}
+.ck-q h3 span{display:inline-block;min-width:64px;color:#1f3f8f}
+.ck-o{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#f8fafd;border:2px solid #dbe3ef;border-radius:10px;padding:10px 12px;margin:6px 0;font:500 15px/1.45 var(--body,system-ui,sans-serif);color:#1d2433;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ck-o:hover{border-color:#8fb0e8}.ck-o b{flex:0 0 auto;color:#1f3f8f}
+.ck-o[aria-pressed="true"]{background:#e3edff;border-color:#2f6fe0;box-shadow:0 0 0 2px rgba(47,111,224,.2)}
+.ck-foot{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#fff;border-top:1px solid #dbe3ef;padding:10px 14px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ck-btn{border:0;border-radius:10px;padding:12px 20px;font:700 15px/1 var(--body,system-ui,sans-serif);cursor:pointer;background:#e6ebf3;color:#1d2433}
+.ck-btn.pr{background:#2f6fe0;color:#fff}.ck-btn:disabled{opacity:.5;cursor:default}
+.ck-card{background:#fff;border-radius:16px;padding:22px;max-width:560px;margin:8vh auto 0;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.ck-card h2{margin:0 0 10px;font:800 22px/1.3 var(--body,system-ui,sans-serif);color:#1f3f8f}
+.ck-card ul{margin:10px 0 16px;padding-left:20px}.ck-card li{margin:4px 0}
+.ck-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.ck-big{font:800 46px/1 var(--body,system-ui,sans-serif);color:#1f3f8f;margin:6px 0 10px}
+.ck-modal{position:fixed;inset:0;z-index:2147483001;background:rgba(20,30,50,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.ck-modal[hidden]{display:none}.ck-modal .ck-card{margin:0}
+.ck-warn h2{color:#c0392b}
+.ck-entry{border-color:#2f6fe0!important}
+`;document.head.appendChild(css);
+
+const ov=document.createElement('div');ov.className='ck-ov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Kiểm tra cuối kỳ I');document.body.appendChild(ov);
+const md=document.createElement('div');md.className='ck-modal';md.hidden=true;md.setAttribute('role','alertdialog');document.body.appendChild(md);
+
+let S=null,tm=0;
+function ketQuaCu(){const F=getFG();return F&&F.ck1?F.ck1:null}
+/* mục 87: giờ mở/đóng và mật mã theo lớp, kiểm tra trên trạm */
+const relay=()=>{try{return (window.CGT_SYNC||{}).relay||''}catch(e){return''}};
+const sess=()=>{try{return localStorage.getItem('cgt-sync')||''}catch(e){return''}};
+async function tram(o){const r=await fetch(relay(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({session:sess()},o))});return r.json()}
+const gio=ms=>{const d=new Date(ms);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+d.toLocaleDateString('vi-VN')};
+let OFF=0,cdTm=0;
+function the(h,nut){clearInterval(cdTm);ov.hidden=false;md.hidden=true;ov.innerHTML=`<div class="ck-wrap"><div class="ck-card"><h2>Kiểm tra cuối kỳ I · Tin học</h2>${h}<div class="ck-row">${nut||''}<button type="button" class="ck-btn" id="ckNo">Đóng</button></div></div></div>`;ov.querySelector('#ckNo').onclick=()=>{clearInterval(cdTm);ov.hidden=true}}
+async function moDau(){const cu=ketQuaCu(),st=isStaff();
+  if(cu&&!st){the(`<p>Em đã nộp bài lúc ${esc(new Date(cu.at).toLocaleString('vi-VN'))}.</p><p class="ck-big">${diemTxt(cu.diem)}/10</p><p>Đúng ${cu.ok}/20 câu · làm trong ${mmss(cu.giay)} · rời trang ${cu.vp} lần${cu.tn?' · tự nộp ('+esc(cu.ly)+')':''}.</p><p>Mỗi em chỉ làm một lần. Nếu có sự cố, em báo thầy cô.</p>`);return}
+  if(!relay()||!sess()){the('<p>Em cần <b>đăng nhập Google</b> trong game (Menu › Đồng bộ tiến độ) và có mạng để vào bài kiểm tra.</p>');return}
+  the('<p>Đang kiểm tra lịch kiểm tra của lớp em…</p>');
+  let r;try{r=await tram({op:'ktVao',bai:'ck1'})}catch(e){the('<p>Không kết nối được trạm. Kiểm tra mạng rồi thử lại.</p>','<button type="button" class="ck-btn pr" id="ckRe">Thử lại</button>');ov.querySelector('#ckRe').onclick=moDau;return}
+  if(!r||!r.ok){if(r&&r.err==='op'){the(st?'<p>Trạm chưa có chức năng lịch kiểm tra. Thầy dán khối <b>Them-87-91.gs</b> vào cuối Code.gs rồi Deploy › New version.</p>':'<p>Bài kiểm tra chưa sẵn sàng. Em báo thầy cô nhé.</p>',st?'<button type="button" class="ck-btn pr" id="ckThu">Làm thử (thầy cô)</button>':'');if(st)ov.querySelector('#ckThu').onclick=()=>luat(0,true);return}
+    the('<p>Phiên đăng nhập hết hạn hoặc trạm báo lỗi'+(r&&r.err?' ('+esc(r.err)+')':'')+'. Em đăng nhập lại trong game rồi thử lại.</p>');return}
+  OFF=(r.now||Date.now())-Date.now();
+  if(r.trang==='chon_lop'||(st&&r.trang!=='dang_mo')){the(`<p>Tài khoản thầy cô: lịch thật của từng lớp đặt ở <b>Bảng quản trị › Lịch kiểm tra</b>.</p><p>Thầy cô có thể làm thử bài (không cần mã, không tính giờ đóng).</p>`,'<button type="button" class="ck-btn pr" id="ckThu">Làm thử</button>');ov.querySelector('#ckThu').onclick=()=>luat(0,true);return}
+  if(r.trang==='chua_xac_thuc'){the('<p>Em cần <b>xác nhận lớp</b> trước (Menu › Xác nhận em là ai) để biết lịch kiểm tra của lớp em.</p>');return}
+  if(r.trang==='chua_xep'){the(`<p>Lớp <b>${esc(r.lop)}</b> chưa có lịch kiểm tra. Em chờ thầy cô thông báo nhé.</p>`,'<button type="button" class="ck-btn pr" id="ckRe">Kiểm tra lại</button>');ov.querySelector('#ckRe').onclick=moDau;return}
+  if(r.trang==='da_dong'){the(`<p>Bài kiểm tra của lớp <b>${esc(r.lop)}</b> đã đóng lúc ${esc(gio(r.dong))}.</p>`);return}
+  if(r.trang==='chua_mo'){the(`<p>Bài kiểm tra của lớp <b>${esc(r.lop)}</b> mở lúc <b>${esc(gio(r.mo))}</b>, đóng lúc ${esc(gio(r.dong))}.</p><p class="ck-big" id="ckCd">--:--</p><p>Còn lại tới giờ mở bài.</p>`,'<button type="button" class="ck-btn pr" id="ckRe">Kiểm tra lại</button>');ov.querySelector('#ckRe').onclick=moDau;
+    const f=()=>{const s=(r.mo-(Date.now()+OFF))/1000,e=ov.querySelector('#ckCd');if(!e){clearInterval(cdTm);return}if(s<=0){clearInterval(cdTm);moDau();return}const h=Math.floor(s/3600);e.textContent=(h?h+' giờ ':'')+mmss(s%3600)};f();cdTm=setInterval(f,1000);return}
+  luat(r,false)}
+function luat(r,thu){const cu=ketQuaCu();clearInterval(cdTm);ov.hidden=false;
+  ov.innerHTML=`<div class="ck-wrap"><div class="ck-card"><h2>Kiểm tra cuối kỳ I · Tin học${thu?' · làm thử':''}</h2>
+   <p><b>Chủ đề:</b> AI trong học tập: gia sư hay người làm bài hộ?</p>
+   ${r?`<p>Lớp <b>${esc(r.lop)}</b> · bài đóng lúc <b>${esc(gio(r.dong))}</b>.</p>`:''}
+   <ul><li><b>20 câu</b> trắc nghiệm, mỗi câu 0,5 điểm, <b>thang điểm 10</b>.</li><li>Thời gian <b>45 phút</b>${r?' (nếu tới giờ đóng bài trước thì bài tự nộp lúc đóng)':''}. Hết giờ bài tự nộp.</li>
+   <li>Mỗi em một đề riêng (câu và phương án trộn khác nhau). Em được đổi đáp án cho tới khi bấm Nộp bài.</li>
+   <li>Phải ở yên trang này. Đổi tab, thu nhỏ, chuyển cửa sổ hoặc thoát toàn màn hình: cảnh báo 2 lần, <b>lần thứ 3 bài tự nộp</b>.</li>
+   <li>Tải lại hoặc đóng trang giữa chừng: bài tự nộp phần đã chọn.</li>
+   <li>Mỗi em chỉ làm <b>một lần</b>.${cu&&thu?' (Tài khoản thầy cô: được làm thử lại.)':''}</li></ul>
+   ${r?'<label style="display:grid;gap:6px;font-weight:700">Mật mã của lớp (thầy cô đọc cho em)<input id="ckMa" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font:700 22px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;padding:10px 12px;border:2px solid #c9d3e6;border-radius:10px;text-transform:uppercase" maxlength="12"></label><p id="ckMsg" style="color:#c0392b;min-height:1.4em;margin:6px 0 0"></p>':''}
+   <div class="ck-row"><button type="button" class="ck-btn" id="ckNo">Để sau</button><button type="button" class="ck-btn pr" id="ckGo">Bắt đầu làm bài</button></div></div></div>`;
+  ov.querySelector('#ckNo').onclick=()=>{ov.hidden=true};
+  const go=ov.querySelector('#ckGo');
+  go.onclick=async()=>{if(thu||!r){batDau(0);return}
+    const ma=(ov.querySelector('#ckMa').value||'').trim(),m=ov.querySelector('#ckMsg');if(!ma){m.textContent='Em nhập mật mã của lớp.';return}
+    go.disabled=true;m.textContent='Đang kiểm tra mã…';
+    try{const x=await tram({op:'ktVao',bai:'ck1',ma});go.disabled=false;
+      if(x&&x.vao){OFF=(x.now||Date.now())-Date.now();batDau(x.dong-OFF);return}
+      m.textContent=x&&x.err==='cho'?'Nhập sai nhiều lần. Em đợi 5 phút rồi thử lại.':x&&x.trang&&x.trang!=='dang_mo'?'Bài không còn mở. Bấm Để sau rồi mở lại.':'Mật mã chưa đúng'+(x&&x.con!=null?' (còn '+x.con+' lần thử)':'')+'.'}
+    catch(e){go.disabled=false;m.textContent='Không kết nối được trạm. Thử lại.'}};
+  const inp=ov.querySelector('#ckMa');if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()})}}
+
+async function batDau(dongLocal){
+  const ord=shuffle(Q.map((_,i)=>i)).map(i=>({i,o:shuffle([0,1,2,3])}));
+  S={on:true,t0:Date.now(),ord,ch:{},viol:0,log:[],last:0,lm:0,fs:false,dong:dongLocal||0};luuTam();
+  try{const d=document.documentElement;if(d.requestFullscreen){await d.requestFullscreen();S.fs=!!document.fullscreenElement}}catch(e){}
+  ve();clearInterval(tm);tm=setInterval(tick,1000)}
+const conLai=()=>{let s=DUR-(Date.now()-S.t0)/1000;if(S.dong)s=Math.min(s,(S.dong-Date.now())/1000);return s};
+function luuTam(){try{if(S)sessionStorage.setItem(SS,JSON.stringify({t0:S.t0,ord:S.ord,ch:S.ch,viol:S.viol,log:S.log,dong:S.dong}))}catch(e){}}
+function ve(){const L='ABCD';
+  ov.innerHTML=`<div class="ck-head"><b>KIỂM TRA CUỐI KỲ I · TIN HỌC</b><span class="ck-t" id="ckT">${mmss(conLai())}</span><small id="ckInfo"></small></div>
+  <div class="ck-wrap">${S.ord.map((x,k)=>{const q=Q[x.i];return`<section class="ck-q" data-k="${k}"><h3><span>Câu ${k+1}.</span> ${esc(q.p)}</h3>${x.o.map((oi,j)=>`<button type="button" class="ck-o" data-k="${k}" data-j="${j}" aria-pressed="${S.ch[k]===j}"><b>${L[j]}.</b><span>${esc(q.o[oi])}</span></button>`).join('')}</section>`}).join('')}</div>
+  <div class="ck-foot"><span id="ckDem"></span><button type="button" class="ck-btn pr" id="ckNop">Nộp bài</button></div>`;
+  ov.querySelectorAll('.ck-o').forEach(b=>b.onclick=()=>{if(!S||!S.on)return;const k=+b.dataset.k,j=+b.dataset.j;S.ch[k]=j;
+    ov.querySelectorAll('.ck-o[data-k="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.j===j)));dem();luuTam()});
+  ov.querySelector('#ckNop').onclick=hoiNop;dem();ov.scrollTop=0}
+function dem(){const n=Object.keys(S.ch).length;const e=ov.querySelector('#ckDem');if(e)e.textContent='Đã chọn '+n+'/20 câu';const i=ov.querySelector('#ckInfo');if(i)i.textContent='Rời trang '+S.viol+'/'+MAXV}
+function tick(){if(!S||!S.on)return;const con=conLai();const t=ov.querySelector('#ckT');if(t)t.textContent=mmss(con);if(con<=0)nop(S.dong&&S.dong-Date.now()<=1000?'tới giờ đóng bài':'hết giờ')}
+function hoiNop(){const n=Object.keys(S.ch).length;
+  md.innerHTML=`<div class="ck-card"><h2>Nộp bài?</h2><p>${n<20?`Em mới chọn <b>${n}/20</b> câu. Câu bỏ trống tính 0 điểm.`:'Em đã chọn đủ 20 câu.'} Nộp rồi thì không sửa được nữa.</p><div class="ck-row"><button type="button" class="ck-btn" id="ckBack">Làm tiếp</button><button type="button" class="ck-btn pr" id="ckOk">Nộp bài</button></div></div>`;
+  md.hidden=false;md.querySelector('#ckBack').onclick=()=>{md.hidden=true};md.querySelector('#ckOk').onclick=()=>{md.hidden=true;nop('')}}
+function cham(ord,ch){const A=dap();let ok=0;ord.forEach((x,k)=>{const j=ch[k];if(j!=null&&x.o[j]===A[x.i])ok++});return ok}
+function ghiKQ(t0,ord,ch,viol,log,ly){const ok=cham(ord,ch),diem=Math.round(ok*0.5*100)/100,giay=Math.round((Date.now()-t0)/1000);
+  const rec={at:new Date(t0).toISOString(),cd:CD+' · '+diemTxt(diem)+'/10',n:20,ok,diem,giay,vp:viol,tn:ly?1:0,ly:ly||'',lg:(log||[]).slice(-40)};
+  const F=getFG();if(F){F.kt=F.kt||[];F.kt.push(rec);if(F.kt.length>30)F.kt.shift();F.ck1={at:rec.at,ok,diem,giay,vp:viol,tn:rec.tn,ly:rec.ly,lan:((F.ck1&&F.ck1.lan)||0)+1}}
+  save();return rec}
+function nop(ly){if(!S||!S.on)return;S.on=false;clearInterval(tm);md.hidden=true;
+  try{sessionStorage.removeItem(SS)}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  const r=ghiKQ(S.t0,S.ord,S.ch,S.viol,S.log,ly);const v=S.viol;S=null;
+  ov.innerHTML=`<div class="ck-wrap"><div class="ck-card"><h2>Em đã nộp bài</h2><p class="ck-big">${diemTxt(r.diem)}/10</p>
+   <p>Đúng <b>${r.ok}/20</b> câu · làm trong ${mmss(r.giay)} · rời trang ${v} lần${ly?' · <b>tự nộp ('+esc(ly)+')</b>':''}.</p>
+   <p>Đáp án và lời giải thầy cô sẽ chữa trên lớp. Thầy cô xem được biên bản bài làm này.</p>
+   <div class="ck-row"><button type="button" class="ck-btn pr" id="ckClose">Đóng</button></div></div></div>`;
+  ov.querySelector('#ckClose').onclick=()=>{ov.hidden=true}}
+function ghi(loai){if(!S||!S.on)return;const now=Date.now();S.log.push([Math.round((now-S.t0)/1000),loai]);if(S.log.length>60)S.log.shift();
+  if(!['tab','cuaso','toanmh'].includes(loai)){luuTam();return}
+  if(now-S.last<1800)return;S.last=now;S.viol++;luuTam();dem();
+  if(S.viol>=MAXV){nop('rời trang 3 lần');return}
+  const TEN={tab:'đổi tab hoặc thu nhỏ trình duyệt',cuaso:'chuyển sang cửa sổ khác',toanmh:'thoát toàn màn hình'};
+  md.innerHTML=`<div class="ck-card ck-warn"><h2>Cảnh báo ${S.viol}/${MAXV}</h2><p>Em vừa rời khỏi trang bài kiểm tra (${TEN[loai]}). Còn <b>${MAXV-S.viol}</b> lần nữa là bài tự nộp. Thầy cô sẽ xem biên bản.</p><div class="ck-row"><button type="button" class="ck-btn pr" id="ckBack">Quay lại làm bài</button></div></div>`;
+  md.hidden=false;md.querySelector('#ckBack').onclick=async()=>{md.hidden=true;try{if(S&&S.fs&&!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(S&&S.on&&document.visibilityState==='hidden')ghi('tab')});
+addEventListener('blur',()=>{if(S&&S.on&&document.visibilityState==='visible')setTimeout(()=>{if(S&&S.on&&!document.hasFocus())ghi('cuaso')},120)});
+document.addEventListener('fullscreenchange',()=>{if(S&&S.on&&S.fs&&!document.fullscreenElement)ghi('toanmh')});
+document.documentElement.addEventListener('mouseleave',e=>{if(S&&S.on&&e.clientY<=0&&Date.now()-S.lm>4000){S.lm=Date.now();ghi('chuot')}});
+['copy','cut','paste','contextmenu'].forEach(ev=>document.addEventListener(ev,e=>{if(S&&S.on){e.preventDefault();ghi('dan')}},true));
+document.addEventListener('keydown',e=>{if(!S||!S.on)return;const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;if(k==='f12'||(m&&e.shiftKey&&'ijc'.includes(k))||(m&&'usp'.includes(k)&&k.length===1)){e.preventDefault();ghi('phim')}},true);
+addEventListener('beforeunload',e=>{if(S&&S.on){luuTam();e.preventDefault();e.returnValue=''}});
+/* tải lại giữa bài: tự nộp phần đã chọn */
+setTimeout(()=>{try{const a=JSON.parse(sessionStorage.getItem(SS)||'null');if(!a)return;sessionStorage.removeItem(SS);
+  const lg=(a.log||[]).concat([[Math.round((Date.now()-a.t0)/1000),'tai']]);const r=ghiKQ(a.t0,a.ord,a.ch||{},(a.viol||0)+1,lg,'tải lại hoặc đóng trang');
+  ov.hidden=false;ov.innerHTML=`<div class="ck-wrap"><div class="ck-card ck-warn"><h2>Bài kiểm tra đã tự nộp</h2><p>Trang bị tải lại hoặc đóng trong lúc làm bài, nên bài được nộp với các câu em đã chọn.</p><p class="ck-big">${diemTxt(r.diem)}/10</p><p>Đúng ${r.ok}/20 câu. Nếu do sự cố (mất điện, máy treo), em báo thầy cô.</p><div class="ck-row"><button type="button" class="ck-btn pr" id="ckClose">Đóng</button></div></div></div>`;
+  ov.querySelector('#ckClose').onclick=()=>{ov.hidden=true}}catch(e){}},1500);
+/* lối vào ở bảng chọn chủ đề */
+if(typeof renderTopicCards==='function'){const _r=renderTopicCards;renderTopicCards=function(){const x=_r.apply(this,arguments);try{const b=document.getElementById('tcards');if(b&&!b.querySelector('.ck-entry')){
+  const cu=ketQuaCu();b.insertAdjacentHTML('afterbegin',`<button type="button" class="lt-entry ck-entry" id="ckEntry"><b>Kiểm tra cuối kỳ I · Tin học</b><span>${cu?'Em đã nộp: '+diemTxt(cu.diem)+'/10. Bấm để xem lại kết quả.':'20 câu · 45 phút · thang điểm 10 · mỗi em làm 1 lần.'}</span></button>`);
+  b.querySelector('#ckEntry').onclick=()=>{try{closeTopics()}catch(e){}moDau()}}}catch(e){}return x}}
+window.ck1Open=moDau;window.__ck1={Q,cham,dap};
+})();
+</script>
+
+<script>
+/* ================= 30/12/2026 · MỤC 87: BẢNG "LỊCH KIỂM TRA" (thầy cô đặt mật mã và giờ mở/đóng theo lớp) ================= */
+(function(){
+const relay=()=>{try{return (window.CGT_SYNC||{}).relay||''}catch(e){return''}};
+const sess=()=>{try{return localStorage.getItem('cgt-sync')||''}catch(e){return''}};
+async function tram(o){const r=await fetch(relay(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({session:sess()},o))});return r.json()}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toInput=ms=>{if(!ms)return'';const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fromInput=v=>v?new Date(v).getTime():0;
+const gio=ms=>ms?new Date(ms).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'—';
+const css=document.createElement('style');css.textContent=`
+.kl-ov{position:fixed;inset:0;z-index:2147482990;background:rgba(15,22,45,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;color-scheme:light}
+.kl-ov[hidden]{display:none}
+.kl-in{background:#fff;color:#1c2340;border-radius:18px;max-width:980px;width:100%;padding:18px;font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.kl-in h2{margin:0 0 4px;font-size:22px}.kl-note{color:#5b6482;font-size:14px;margin:0 0 10px}
+.kl-panel{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));background:#f4f7fd;border:1px solid #dfe5f2;border-radius:14px;padding:12px;margin:10px 0}
+.kl-panel label{display:grid;gap:4px;font-weight:700;font-size:13.5px}
+.kl-panel input[type=text],.kl-panel input[type=datetime-local],.kl-panel select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid #c9d3e6;border-radius:10px;background:#fff;color:#1c2340}
+.kl-btns{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.kl-b{appearance:none;border:0;border-radius:10px;min-height:44px;padding:0 14px;font:700 14.5px/1 system-ui,sans-serif;cursor:pointer;background:#e6ebf4;color:#1c2340}
+.kl-b.pr{background:#2f6fe0;color:#fff}.kl-b.dg{background:#fde8e8;color:#b42318}
+.kl-scroll{overflow:auto;max-height:55vh;border:1px solid #dfe5f2;border-radius:12px}
+.kl-t{border-collapse:collapse;width:100%;font-size:14px}.kl-t th,.kl-t td{padding:8px 10px;border-bottom:1px solid #eef1f8;text-align:left;white-space:nowrap}
+.kl-t th{background:#f3f6fc;position:sticky;top:0;z-index:1}
+.kl-ma{font:800 18px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;color:#1f3f8f}
+.kl-st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700}
+.st-mo{background:#e3f6ec;color:#1f9d63}.st-chua{background:#fff3dc;color:#b77400}.st-dong{background:#eceff5;color:#5b6482}.st-tat{background:#fde8e8;color:#b42318}
+.kl-msg{min-height:1.4em;font-weight:700;color:#1f3f8f;margin:6px 0}
+`;document.head.appendChild(css);
+const ov=document.createElement('div');ov.className='kl-ov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Lịch kiểm tra theo lớp');document.body.appendChild(ov);
+let D=null,SEL=new Set(),NOW_OFF=0;
+function trangThai(x){if(!x.bat||!x.mo||!x.dong)return['st-tat','Chưa bật'];const n=Date.now()+NOW_OFF;return n<x.mo?['st-chua','Chưa mở']:n>=x.dong?['st-dong','Đã đóng']:['st-mo','Đang mở']}
+function ve(msg){
+  const now=new Date(),st=new Date(now.getTime()+5*60000);st.setSeconds(0,0);
+  ov.innerHTML=`<div class="kl-in"><h2>Lịch kiểm tra cuối kỳ I · Tin học</h2>
+  <p class="kl-note">Mỗi lớp một mật mã và một khung giờ. Học sinh chỉ vào được bài khi đang trong giờ mở và nhập đúng mã. Mã và giờ kiểm tra trên trạm, chỉnh đồng hồ điện thoại không lách được.</p>
+  <div class="kl-panel">
+   <label>Giờ mở<input type="datetime-local" id="klMo" value="${toInput(st.getTime())}"></label>
+   <label>Thời lượng mở bài<select id="klDur"><option value="50">50 phút</option><option value="60" selected>60 phút</option><option value="90">90 phút</option><option value="120">2 giờ</option><option value="1440">Cả ngày</option></select></label>
+   <label>Mật mã<select id="klMaKieu"><option value="*">Mỗi lớp một mã ngẫu nhiên</option><option value="">Giữ mã cũ</option><option value="tu">Tự nhập một mã cho các lớp đã chọn</option></select></label>
+   <label id="klMaTuL" hidden>Mã tự nhập<input type="text" id="klMaTu" maxlength="12" autocomplete="off" style="text-transform:uppercase"></label>
+   <div class="kl-btns"><button class="kl-b pr" id="klLuu" type="button">Mở bài cho lớp đã chọn</button><button class="kl-b" id="klThem" type="button">+10 phút</button><button class="kl-b dg" id="klDong" type="button">Đóng ngay</button><button class="kl-b" id="klTat" type="button">Tắt</button><button class="kl-b" id="klTai" type="button">Tải lại</button><button class="kl-b" id="klX" type="button">Đóng bảng</button></div>
+  </div>
+  <p class="kl-msg" id="klMsg" role="status">${esc(msg||'')}</p>
+  <div class="kl-scroll"><table class="kl-t"><thead><tr><th><input type="checkbox" id="klAll" aria-label="Chọn tất cả lớp"></th><th>Lớp</th><th>Mật mã</th><th>Mở</th><th>Đóng</th><th>Trạng thái</th></tr></thead><tbody>
+  ${D?D.ds.map(x=>{const [c,t]=trangThai(x);return`<tr><td><input type="checkbox" class="klC" data-l="${esc(x.lop)}" ${SEL.has(x.lop)?'checked':''} aria-label="Chọn lớp ${esc(x.lop)}"></td><td><b>${esc(x.lop)}</b></td><td><span class="kl-ma">${esc(x.ma||'—')}</span></td><td>${esc(gio(x.mo))}</td><td>${esc(gio(x.dong))}</td><td><span class="kl-st ${c}">${t}</span></td></tr>`}).join(''):'<tr><td colspan="6">Đang tải…</td></tr>'}
+  </tbody></table></div></div>`;
+  const $=id=>ov.querySelector('#'+id);
+  $('klX').onclick=()=>{ov.hidden=true};
+  $('klMaKieu').onchange=()=>{$('klMaTuL').hidden=$('klMaKieu').value!=='tu'};
+  $('klAll').onchange=e=>{ov.querySelectorAll('.klC').forEach(c=>{c.checked=e.target.checked;c.checked?SEL.add(c.dataset.l):SEL.delete(c.dataset.l)})};
+  ov.querySelectorAll('.klC').forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.l):SEL.delete(c.dataset.l)});
+  const can=()=>{if(!SEL.size){$('klMsg').textContent='Thầy cô chọn ít nhất một lớp (ô vuông đầu dòng).';return false}return true};
+  const dat=async(o,tb)=>{if(!can())return;$('klMsg').textContent='Đang lưu…';try{const r=await tram(Object.assign({op:'ktLichDat',bai:'ck1',lop:[...SEL]},o));if(!r.ok){$('klMsg').textContent=r.err==='quyen'?'Tài khoản này không đặt lịch cho lớp đó được.':r.err==='gio'?'Giờ đóng phải sau giờ mở.':'Lưu không được ('+(r.err||'lỗi')+').';return}await tai(tb)}catch(e){$('klMsg').textContent='Không kết nối được trạm.'}};
+  $('klLuu').onclick=()=>{const mo=fromInput($('klMo').value);if(!mo){$('klMsg').textContent='Chọn giờ mở.';return}const k=$('klMaKieu').value,ma=k==='tu'?($('klMaTu').value||'').trim():k;if(k==='tu'&&!ma){$('klMsg').textContent='Nhập mã.';return}
+    dat({mo,dong:mo+(+$('klDur').value)*60000,bat:true,ma},'Đã mở bài cho '+SEL.size+' lớp. Đọc mã cho từng lớp khi tới giờ.')};
+  $('klThem').onclick=()=>{if(!can())return;const ds=D.ds.filter(x=>SEL.has(x.lop));Promise.all(ds.map(x=>tram({op:'ktLichDat',bai:'ck1',lop:[x.lop],dong:(x.dong||Date.now())+600000}))).then(()=>tai('Đã gia hạn 10 phút.')).catch(()=>{$('klMsg').textContent='Không kết nối được trạm.'})};
+  $('klDong').onclick=()=>dat({dong:Date.now()+NOW_OFF},'Đã đóng bài các lớp đã chọn.');
+  $('klTat').onclick=()=>dat({bat:false},'Đã tắt lịch các lớp đã chọn.');
+  $('klTai').onclick=()=>tai();
+}
+async function tai(msg){ve('Đang tải…');try{const r=await tram({op:'ktLichXem',bai:'ck1'});if(!r.ok){D={ds:[]};ve(r.err==='op'?'Trạm chưa có chức năng này: dán khối Them-87-91.gs vào cuối Code.gs rồi Deploy › New version.':r.err==='quyen'?'Tài khoản này không có quyền.':'Lỗi: '+(r.err||''));return}NOW_OFF=(r.now||Date.now())-Date.now();D=r;ve(msg||'')}catch(e){D={ds:[]};ve('Không kết nối được trạm.')}}
+window.ktLichMo=function(){if(!relay()||!sess()){alertBox();return}ov.hidden=false;tai()};
+function alertBox(){ov.hidden=false;ov.innerHTML='<div class="kl-in"><h2>Lịch kiểm tra</h2><p>Thầy cô cần đăng nhập Google trong game (Menu › Đồng bộ tiến độ) để đặt lịch.</p><button class="kl-b" type="button" id="klX">Đóng</button></div>';ov.querySelector('#klX').onclick=()=>{ov.hidden=true}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)ov.hidden=true});
+})();
+
+/* ================= 30/12/2026 · MỤC 91: LỐI VÀO "ÔN TẬP LÝ THUYẾT" (website, cùng tên miền nên dùng chung đăng nhập của game) ================= */
+(function(){
+try{if(typeof MON!=='undefined'&&MON&&MON!=='tin')return}catch(e){}
+const URL_OT=(location.hostname.endsWith('github.io')?'/':'https://linhnq2209-otb.github.io/')+'tin-hoc/';
+if(typeof renderTopicCards==='function'){const _r=renderTopicCards;renderTopicCards=function(){const x=_r.apply(this,arguments);try{const b=document.getElementById('tcards');if(b&&!b.querySelector('.ot-entry')){
+  b.insertAdjacentHTML('afterbegin','<a class="lt-entry ot-entry" id="otEntry" href="'+URL_OT+'"><b>📚 Ôn tập lý thuyết</b><span>Sơ đồ tư duy, hình minh hoạ, bài tập theo mức. Dùng luôn tài khoản game, không cần đăng nhập lại.</span></a>');}}catch(e){}return x}}
+window.otUrl=URL_OT;
+})();
+
+/* ================= 30/12/2026 · MỤC 90 (giai đoạn 1): MÀN "THỦ THÀNH TRI THỨC" (bản mẫu)
+   Quái (Lỗi, Virus, Tin giả) tiến xuống theo cột, mỗi con mang một câu hỏi của chủ đề. Chạm vào quái, trả lời đúng thì
+   chiến thú ở cột đó bắn hạ; sai thì quái tiến thêm một bước. Quái chạm thành: mất 1 tim (có 3 tim). Hạ hết 5 quái là thắng.
+   Quái đi chậm (8 giây một bước), dừng khi đang trả lời và khi bấm Tạm dừng. Thắng lần đầu trong ngày ở mỗi chủ đề: +1 Xu Vàng.
+   Chỉ mượn cách chơi thủ thành; tên, hình vẽ là của riêng game này. ================= */
+(function(){
+try{if(typeof MON!=='undefined'&&MON&&MON!=='tin')return}catch(e){}
+const MAN=[{t:'MANG',ten:'Mạng máy tính',cot:1,mau:'#2f6fe0'},{t:'AI',ten:'Trí tuệ nhân tạo',cot:2,mau:'#7b5cd6'},{t:'HTML',ten:'Thiết kế web HTML',cot:2,mau:'#e8590c'}];
+const HANG=6,BUOC=8000,SO_QUAI=5;
+const QUAI=[{k:'loi',ten:'Lỗi',m:'#ff6b6b'},{k:'virus',ten:'Virus',m:'#2fb380'},{k:'gia',ten:'Tin giả',m:'#f59f00'}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bank(t){try{return BANK.filter(b=>b.t===t&&b.ty==='mc'&&typeof b.a==='number'&&b.o&&b.o.length>=2)}catch(e){return[]}}
+const svgQuai=(k,m)=>k==='virus'?`<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${m}" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="30" y1="30" x2="${30+26*Math.cos(a*Math.PI/180)}" y2="${30+26*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle cx="30" cy="30" r="18" fill="${m}"/><circle cx="23" cy="27" r="4.5" fill="#fff"/><circle cx="37" cy="27" r="4.5" fill="#fff"/><circle cx="24" cy="28" r="2" fill="#1c2340"/><circle cx="38" cy="28" r="2" fill="#1c2340"/><path d="M23 38 q7 -5 14 0" stroke="#1c2340" stroke-width="2.5" fill="none"/></svg>`
+ :k==='gia'?`<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="8" width="40" height="44" rx="6" fill="${m}"/><rect x="16" y="15" width="28" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="16" y="22" width="20" height="4" rx="2" fill="#fff" opacity=".8"/><circle cx="23" cy="35" r="4.5" fill="#fff"/><circle cx="37" cy="35" r="4.5" fill="#fff"/><circle cx="22" cy="36" r="2" fill="#1c2340"/><circle cx="36" cy="36" r="2" fill="#1c2340"/><path d="M24 45 l4 -3 l4 3 l4 -3" stroke="#1c2340" stroke-width="2.5" fill="none"/><text x="45" y="16" font-size="14" font-weight="900" fill="#1c2340">?</text></svg>`
+ :`<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="34" rx="20" ry="17" fill="${m}"/><path d="M18 22 l-8 -10 M42 22 l8 -10" stroke="${m}" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="12" r="3.5" fill="${m}"/><circle cx="50" cy="12" r="3.5" fill="${m}"/><circle cx="23" cy="31" r="5" fill="#fff"/><circle cx="37" cy="31" r="5" fill="#fff"/><circle cx="23" cy="32" r="2.2" fill="#1c2340"/><circle cx="37" cy="32" r="2.2" fill="#1c2340"/><path d="M22 43 h16" stroke="#1c2340" stroke-width="3" stroke-linecap="round"/><path d="M14 46 l-5 6 M46 46 l5 6" stroke="${m}" stroke-width="4" stroke-linecap="round"/></svg>`;
+const svgThu=m=>`<svg viewBox="0 0 70 60" aria-hidden="true"><path d="M14 22 l-6 -14 l14 8 z M56 22 l6 -14 l-14 8 z" fill="${m}"/><ellipse cx="35" cy="36" rx="26" ry="21" fill="${m}"/><ellipse cx="35" cy="42" rx="15" ry="11" fill="#fff" opacity=".85"/><circle cx="26" cy="31" r="5" fill="#1c2340"/><circle cx="44" cy="31" r="5" fill="#1c2340"/><circle cx="27.5" cy="29.5" r="1.8" fill="#fff"/><circle cx="45.5" cy="29.5" r="1.8" fill="#fff"/><path d="M30 41 q5 5 10 0" stroke="#1c2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="19" cy="40" r="3.5" fill="#ff8fa3" opacity=".7"/><circle cx="51" cy="40" r="3.5" fill="#ff8fa3" opacity=".7"/></svg>`;
+const css=document.createElement('style');css.textContent=`
+.tt-ov{position:fixed;inset:0;z-index:2147482980;background:linear-gradient(180deg,#121a3a,#24346e 60%,#3c5a3a);color:#fff;font:600 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;color-scheme:dark}
+.tt-ov[hidden]{display:none}
+.tt-top{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.tt-top h2{margin:0;font-size:18px;flex:1 1 auto}
+.tt-tim{font-size:20px;letter-spacing:2px}
+.tt-b{appearance:none;border:0;border-radius:12px;min-height:44px;padding:0 14px;font:800 14.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.tt-b.pr{background:#ffd23f;color:#1c2340}
+.tt-san{flex:1;display:grid;gap:10px;padding:0 12px 10px;max-width:640px;width:100%;margin:0 auto;min-height:0;max-height:720px}
+.tt-cot{position:relative;border-radius:16px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.18);overflow:hidden}
+.tt-q{position:absolute;left:50%;width:68px;height:68px;transform:translate(-50%,0);transition:top .7s ease;border:0;background:none;padding:0;cursor:pointer}
+.tt-q svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.tt-q:focus-visible{outline:3px solid #ffd23f;outline-offset:2px;border-radius:12px}
+.tt-q .nh{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:11.5px;white-space:nowrap;background:rgba(0,0,0,.45);padding:1px 7px;border-radius:999px}
+.tt-q.bob svg{animation:ttBob 1.4s ease-in-out infinite}
+.tt-q.no{animation:ttPop .45s ease forwards;pointer-events:none}
+.tt-q.hit svg{animation:ttHit .4s ease}
+.tt-thanh{position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(180deg,transparent,rgba(255,210,63,.25));border-top:4px solid #ffd23f}
+.tt-thu{position:absolute;left:50%;bottom:4px;width:78px;height:68px;transform:translateX(-50%)}
+.tt-thu.ban{animation:ttJump .35s ease}
+.tt-dan{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:#ffd23f;box-shadow:0 0 12px #ffd23f;transform:translateX(-50%);transition:top .32s linear}
+.tt-hoi{position:fixed;inset:0;z-index:2147482985;background:rgba(5,10,30,.7);display:flex;align-items:center;justify-content:center;padding:14px}
+.tt-hoi[hidden]{display:none}
+.tt-card{background:#fff;color:#1c2340;border-radius:18px;max-width:560px;width:100%;padding:16px;max-height:90vh;overflow:auto}
+.tt-card .p{font-weight:700;margin:0 0 10px;font-size:16px}
+.tt-card pre{white-space:pre-wrap;max-height:30vh;overflow:auto}
+.tt-o{display:flex;gap:10px;width:100%;text-align:left;border:2px solid #dfe5f2;background:#f8faff;border-radius:12px;padding:10px 12px;margin:6px 0;font:600 15px/1.4 system-ui,sans-serif;color:#1c2340;cursor:pointer;min-height:44px}
+.tt-o b{color:#2f6fe0}.tt-o.ok{border-color:#1f9d63;background:#e3f6ec}.tt-o.bad{border-color:#d64545;background:#fde8e8}
+.tt-fin{max-width:460px;margin:auto;text-align:center;padding:20px}
+.tt-fin .sao{font-size:44px;letter-spacing:6px}
+.tt-chon{display:grid;gap:12px;max-width:520px;margin:10px auto;padding:0 14px;width:100%}
+.tt-man{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:14px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font:700 16px/1.3 system-ui,sans-serif;min-height:64px}
+.tt-man svg{width:52px;height:46px;flex:none}.tt-man small{display:block;font-weight:500;opacity:.85;font-size:13.5px}
+@keyframes ttBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ttPop{to{transform:translate(-50%,0) scale(1.5);opacity:0}}
+@keyframes ttHit{0%,100%{transform:none}30%{transform:translateX(-6px) rotate(-8deg)}60%{transform:translateX(6px) rotate(8deg)}}
+@keyframes ttJump{50%{transform:translate(-50%,-14px)}}
+@media (prefers-reduced-motion:reduce){.tt-ov *{animation:none!important;transition:none!important}}
+`;document.head.appendChild(css);
+const ov=document.createElement('div');ov.className='tt-ov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Thủ thành tri thức');document.body.appendChild(ov);
+const hoi=document.createElement('div');hoi.className='tt-hoi';hoi.hidden=true;hoi.setAttribute('role','dialog');hoi.setAttribute('aria-modal','true');document.body.appendChild(hoi);
+let G=null,tm=0;
+function chon(){clearInterval(tm);G=null;hoi.hidden=true;ov.hidden=false;
+  ov.innerHTML=`<div class="tt-top"><h2>🛡️ Thủ thành tri thức <small style="font-weight:500;opacity:.8">· bản thử nghiệm</small></h2><button class="tt-b" type="button" id="ttX">Thoát</button></div>
+  <p style="max-width:520px;margin:4px auto 6px;padding:0 14px;opacity:.9">Quái Lỗi, Virus, Tin giả đang tiến về thành! Chạm vào quái để trả lời câu hỏi. Đúng thì chiến thú bắn hạ, sai thì quái tiến thêm một bước. Giữ thành với 3 trái tim.</p>
+  <div class="tt-chon">${MAN.map((m,i)=>`<button class="tt-man" type="button" data-i="${i}">${svgThu(m.mau)}<span>${esc(m.ten)}<small>${m.cot} cột · ${SO_QUAI} quái · ${bank(m.t).length} câu trong ngân hàng</small></span></button>`).join('')}</div>`;
+  ov.querySelector('#ttX').onclick=dong;ov.querySelectorAll('.tt-man').forEach(b=>b.onclick=()=>batDau(MAN[+b.dataset.i]));
+  const f=ov.querySelector('.tt-man');f&&f.focus()}
+function dong(){clearInterval(tm);G=null;hoi.hidden=true;ov.hidden=true}
+function batDau(m){const pool=shuffle(bank(m.t));if(pool.length<SO_QUAI){alert2('Chủ đề này chưa đủ câu hỏi.');return}
+  const q=[];for(let i=0;i<SO_QUAI;i++)q.push({id:i,cot:i%m.cot,hang:-Math.floor(i/m.cot)*2,loai:QUAI[i%3],song:true});
+  G={m,pool,pi:0,quai:q,tim:3,dung:0,sai:0,dung_lai:false,cho:false,t0:Date.now()};
+  ov.innerHTML=`<div class="tt-top"><h2>🛡️ ${esc(m.ten)}</h2><span class="tt-tim" id="ttTim" aria-label="Số tim"></span><span id="ttCon"></span><button class="tt-b" type="button" id="ttP">⏸ Tạm dừng</button><button class="tt-b" type="button" id="ttX">Thoát</button></div>
+   <div class="tt-san" style="grid-template-columns:repeat(${m.cot},minmax(0,1fr))">${Array.from({length:m.cot},(_,c)=>`<div class="tt-cot" data-c="${c}"><div class="tt-thanh"></div><div class="tt-thu" id="ttThu${c}">${svgThu(m.mau)}</div></div>`).join('')}</div>`;
+  ov.querySelector('#ttX').onclick=dong;ov.querySelector('#ttP').onclick=()=>{G.dung_lai=!G.dung_lai;ov.querySelector('#ttP').textContent=G.dung_lai?'▶ Chơi tiếp':'⏸ Tạm dừng'};
+  G.quai.forEach(x=>{const cot=ov.querySelector('.tt-cot[data-c="'+x.cot+'"]');const b=document.createElement('button');b.type='button';b.className='tt-q'+(RM?'':' bob');b.id='ttQ'+x.id;b.setAttribute('aria-label','Quái '+x.loai.ten+', chạm để trả lời');b.innerHTML=svgQuai(x.loai.k,x.loai.m)+'<span class="nh">'+x.loai.ten+'</span>';b.onclick=()=>mo(x);cot.appendChild(b)});
+  ve();clearInterval(tm);tm=setInterval(nhip,BUOC)}
+function top(h){return h<0?-30:(h/HANG)*82}
+function ve(){if(!G)return;ov.querySelector('#ttTim').textContent='❤️'.repeat(G.tim)+'🤍'.repeat(3-G.tim);ov.querySelector('#ttCon').textContent='Còn '+G.quai.filter(q=>q.song).length+' quái';
+  G.quai.forEach(x=>{const b=ov.querySelector('#ttQ'+x.id);if(!b||!x.song)return;b.style.top=top(x.hang)+'%';b.style.visibility=x.hang<0?'hidden':'visible';b.disabled=x.hang<0})}
+function nhip(){if(!G||G.dung_lai||G.cho)return;G.quai.forEach(x=>{if(x.song)tien(x)});ve();xong()}
+function tien(x){x.hang++;if(x.hang>=HANG){x.song=false;G.tim--;const b=ov.querySelector('#ttQ'+x.id);if(b){b.classList.add('no');setTimeout(()=>b.remove(),500)}rung()}}
+function rung(){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function cau(){const q=G.pool[G.pi%G.pool.length];G.pi++;return q}
+function mo(x){if(!G||!x.song||x.hang<0||G.cho)return;G.cho=true;const q=cau(),ord=shuffle(q.o.map((_,i)=>i));
+  hoi.hidden=false;hoi.innerHTML=`<div class="tt-card"><p style="margin:0 0 6px;color:#5b6482;font-size:13px">Quái ${esc(x.loai.ten)} · ${esc(q.s||'')}</p><div class="p">${q.p}</div>${ord.map((oi,j)=>`<button class="tt-o" type="button" data-oi="${oi}"><b>${'ABCD'[j]}.</b><span>${q.o[oi]}</span></button>`).join('')}<p id="ttFb" style="min-height:1.4em;margin:8px 0 0;font-weight:700"></p></div>`;
+  const bs=hoi.querySelectorAll('.tt-o');bs[0]&&bs[0].focus();
+  bs.forEach(b=>b.onclick=()=>{const oi=+b.dataset.oi,ok=oi===q.a;bs.forEach(y=>{y.disabled=true;if(+y.dataset.oi===q.a)y.classList.add('ok')});if(!ok)b.classList.add('bad');
+    const fb=hoi.querySelector('#ttFb');fb.style.color=ok?'#1f9d63':'#d64545';fb.textContent=ok?'Chính xác! Chiến thú tấn công!':'Chưa đúng, quái tiến thêm một bước!';
+    setTimeout(()=>{hoi.hidden=true;G.cho=false;if(ok){G.dung++;ban(x)}else{G.sai++;const qb=ov.querySelector('#ttQ'+x.id);qb&&qb.classList.add('hit');setTimeout(()=>qb&&qb.classList.remove('hit'),450);tien(x);ve();xong()}},ok?650:1300)})}
+function ban(x){const cot=ov.querySelector('.tt-cot[data-c="'+x.cot+'"]'),thu=ov.querySelector('#ttThu'+x.cot);thu.classList.remove('ban');void thu.offsetWidth;thu.classList.add('ban');
+  const d=document.createElement('div');d.className='tt-dan';d.style.top='80%';cot.appendChild(d);requestAnimationFrame(()=>{d.style.top=(top(x.hang)+6)+'%'});
+  setTimeout(()=>{d.remove();x.song=false;const b=ov.querySelector('#ttQ'+x.id);if(b){b.classList.add('no');setTimeout(()=>b.remove(),500)}ve();xong()},RM?0:340)}
+function xong(){if(!G)return;const con=G.quai.filter(q=>q.song).length;if(G.tim<=0)ket(false);else if(!con)ket(true)}
+function ket(thang){clearInterval(tm);const g=G;G=null;hoi.hidden=true;let qua='';
+  if(thang){try{const F=FG,d=new Date().toISOString().slice(0,10);F.tt90=F.tt90||{};if(F.tt90[g.m.t]!==d){F.tt90[g.m.t]=d;F.stone=(F.stone||0)+1;qua='<p>🎁 +1 Xu Vàng (thắng lần đầu hôm nay ở chủ đề này).</p>'}try{fSave()}catch(e){}}catch(e){}}
+  ov.innerHTML=`<div class="tt-fin"><h2 style="font-size:26px;margin:20px 0 6px">${thang?'Thành đã được giữ vững!':'Thành bị phá rồi…'}</h2><p class="sao">${thang?'⭐'.repeat(Math.max(1,g.tim))+'☆'.repeat(3-Math.max(1,g.tim)):'💥'}</p>
+   <p>Trả lời đúng ${g.dung} · sai ${g.sai} · còn ${Math.max(0,g.tim)} tim</p>${qua}${thang?'':'<p>Ôn lại chủ đề rồi thử lần nữa nhé!</p>'}
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="tt-b pr" type="button" id="ttLai">Chơi lại</button><button class="tt-b" type="button" id="ttChon">Chọn chủ đề khác</button><button class="tt-b" type="button" id="ttX">Thoát</button></div></div>`;
+  ov.querySelector('#ttLai').onclick=()=>batDau(g.m);ov.querySelector('#ttChon').onclick=chon;ov.querySelector('#ttX').onclick=dong}
+function alert2(t){hoi.hidden=false;hoi.innerHTML='<div class="tt-card"><p>'+esc(t)+'</p><button class="tt-b pr" type="button" id="ttOk">Đóng</button></div>';hoi.querySelector('#ttOk').onclick=()=>{hoi.hidden=true}}
+document.addEventListener('visibilitychange',()=>{if(G&&document.visibilityState==='hidden'&&!G.dung_lai){G.dung_lai=true;const p=ov.querySelector('#ttP');p&&(p.textContent='▶ Chơi tiếp')}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&hoi.hidden)dong()});
+if(typeof renderTopicCards==='function'){const _r=renderTopicCards;renderTopicCards=function(){const x=_r.apply(this,arguments);try{const b=document.getElementById('tcards');if(b&&!b.querySelector('.tt-entry')){
+  b.insertAdjacentHTML('afterbegin','<button type="button" class="lt-entry tt-entry" id="ttEntry"><b>🛡️ Thủ thành tri thức</b><span>Màn chơi thử nghiệm: trả lời đúng để chiến thú bắn hạ quái Lỗi, Virus, Tin giả.</span></button>');
+  b.querySelector('#ttEntry').onclick=()=>{try{closeTopics()}catch(e){}chon()}}}catch(e){}return x}}
+window.ttMo=chon;
+})();
+</script>
+
 </body></html>
