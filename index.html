@@ -11895,4 +11895,66 @@ window.ttMo=chon;
 })();
 </script>
 
+<script>
+/* ===================== MỤC 92 (31/12/2026): liên kết hai chiều Ôn tập lý thuyết ⇄ Game (chủ đề Mạng máy tính) ===================== */
+(function(){try{
+const NHOM92=[null,'Khái niệm và loại mạng','Thiết bị mạng','Địa chỉ trong mạng','Giao thức mạng','Chia sẻ tài nguyên trong LAN','Thiết kế mạng và xử lí sự cố'];
+function nhom92(b){const p=String(b.p||'').replace(/<[^>]+>/g,' ')+' ';
+  if(/Local Area Network|"MAN"|"ADSL"|Digital Subscriber/i.test(p))return 1;
+  if(/Network Interface Card|"NIC"|"SSID"/i.test(p))return 2;
+  if(/Uniform Resource Locator|"GPS"/.test(p)&&/Uniform/.test(p))return 3;
+  if(/Transfer Protocol|Datagram|"UDP"|"WWW"|"VPN"/i.test(p))return 4;
+  if(/nhà 3 tầng|tầng|toà nhà|tòa nhà|sân vận động|thiện nguyện|camera|giải pháp|nối trực tiếp \d+ máy|phòng học có \d+|máy quét|sắp xếp các bước|cần bổ sung|truy cập thường|hộ gia đình/i.test(p))return 6;
+  if(/chia sẻ|máy in|thư mục|ngoại vi|tài nguyên/i.test(p))return 5;
+  if(/thiết bị nào/i.test(p)&&/định tuyến|chuyển mạch|kết nối/i.test(p)&&!/cấp phát|địa chỉ/i.test(p))return 2;
+  if(/họp trực tuyến|IoT|vạn vật|điện toán đám mây|đám mây|Google Drive|mạng LAN là|\bWAN\b|\bLAN\b"|"LAN"|"WAN"|"ISP"|"IoT"/i.test(p))return 1;
+  if(/TCP|giao thức|HTTPS?\b|SMTP|TLS|FTP|tạm dừng/i.test(p))return 4;
+  if(/IPv4|địa chỉ|\bIP\b|MAC|DNS|DHCP|tên miền|cấp phát|ping|phản hồi|URL/i.test(p))return 3;
+  if(/switch|router|modem|access point|\bAP\b|thiết bị|định tuyến|không dây|chuyển mạch|Wi-?Fi/i.test(p))return 2;
+  if(/LAN|WAN|Internet|mạng/i.test(p))return 1;return 0}
+const NGUON92=b=>b.t==='MANG'||b.t==='TVT2'||/^SGK-K10B-0[1-3]$|^SGK-K11C-01$/.test(b.c);
+const OT=(()=>{const u=window.otUrl||'/tin-hoc/';try{const x=new URL(u,location.href);return x.host===location.host?x.pathname:(location.protocol==='file:'?u:x.pathname)}catch(e){return '/tin-hoc/'}})(),TRANG=OT+'mang-may-tinh.html';
+const MAP=new Map();BANK.forEach(b=>{if(NGUON92(b)){const g=nhom92(b);if(g)MAP.set(b.c,g)}});
+window.nhom92Of=c=>MAP.get(c)||0;
+const NGUON_T=['nh-MANG','nh-TVT2','nh-K10B','nh-K11C'];
+let LT=0;window.lt92=()=>LT;
+/* chặng luyện riêng một nhóm: câu chưa làm / sai trước, xếp Nhận biết → Thông hiểu → Vận dụng */
+function lPick(g){const seen=new Set(),L=[];
+  NGUON_T.forEach(k=>{const T=TOPICS[k];if(!T||!T.pool)return;T.pool.forEach((q,j)=>{if(!q.code||MAP.get(q.code)!==g||seen.has(q.prompt))return;seen.add(q.prompt);
+    const r=k+'|a|'+j;if(k!=='nh-MANG')q.__r92=r;const c=(FG.kq&&FG.kq[r])||0;L.push([q,(c===0?0:c===1?1:c===2?2:3)+Math.random()*.9])})});
+  L.sort((a,b)=>a[1]-b[1]);const LV={nb:0,th:1,vd:2};
+  return L.slice(0,10).map(x=>x[0]).sort((a,b)=>(LV[a.lv]||0)-(LV[b.lv]||0))}
+window.lPick92=lPick;
+if(typeof nhPick==='function'){const _np=nhPick;nhPick=function(T){if(LT&&T&&T.id==='nh-MANG'){const L=lPick(LT);if(L.length)return L}return _np(T)}}
+if(typeof qRef==='function'){const _qr=qRef;qRef=function(q){if(LT&&q&&q.__r92)return q.__r92;return _qr(q)}}
+if(typeof setTopic==='function'){const _st=setTopic;setTopic=function(id){if(id!=='nh-MANG')LT=0;return _st.apply(this,arguments)}}
+function vaoNhom(g){LT=g;try{setTopic('nh-MANG')}catch(e){}}
+window.vaoNhom92=vaoNhom;
+function thoatNhom(){LT=0;try{setTopic('nh-MANG')}catch(e){}}
+/* mở phần lý thuyết ở thẻ riêng; trang lý thuyết có nút quay lại đúng câu đang làm */
+function moLT(g,code){const u=TRANG+'?tu='+encodeURIComponent(code||'')+'&g='+g+'#b'+g;let w=null;try{w=window.open(u,'ot92')}catch(e){}if(!w)location.href=u;else try{w.focus()}catch(e){}}
+window.moLT92=moLT;
+const st=document.createElement('style');st.textContent=
+ '.ot92{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.ot92.nhac{background:#fff3dc;color:#8a5200;border-color:#e59a10;animation:ot92p 1.4s ease-in-out 3}'+
+ '@keyframes ot92p{50%{box-shadow:0 0 0 6px rgba(229,154,16,.28)}}body.kt-on .ot92,body.kt-on .lt92{display:none!important}'+
+ '.lt92{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,#0f9aa0,#2f6fe0);color:#fff;font-weight:700}'+
+ '.lt92 span{flex:1 1 220px}.lt92 small{display:block;font-weight:500;opacity:.9}.lt92 button{border:0;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}.lt92 button:hover{background:rgba(255,255,255,.3)}';
+document.head.appendChild(st);
+const card=document.getElementById('card');
+function trangTri(){try{if(!card||typeof RUN==='undefined'||!RUN.list)return;const q=RUN.list[RUN.idx];
+  if(LT&&TOPIC&&TOPIC.id==='nh-MANG'&&!card.querySelector('.lt92')){const d=document.createElement('div');d.className='lt92';
+    d.innerHTML='<span>🎯 Luyện nhóm: '+NHOM92[LT]+'<small>Câu từ đề thi thật của nhóm kiến thức này · XP, kỹ năng, nhiệm vụ tính như chặng thường</small></span><button type="button" data-a="lt">📖 Lý thuyết</button><button type="button" data-a="x">✕ Thoát nhóm</button>';
+    d.querySelector('[data-a=lt]').onclick=()=>moLT(LT,'');d.querySelector('[data-a=x]').onclick=thoatNhom;card.prepend(d)}
+  if(!q||!q.code)return;const g=MAP.get(q.code);if(!g)return;const left=card.querySelector('.foot .left');if(!left||left.querySelector('.ot92'))return;
+  const sai=!!card.querySelector('.fb.warn,.fb.bad'),b=document.createElement('button');b.type='button';b.className='btn ot92'+(sai?' nhac':'');
+  b.innerHTML='📖 Ôn lý thuyết';b.title='Mở phần lý thuyết: '+NHOM92[g];b.setAttribute('aria-label','Ôn lý thuyết: '+NHOM92[g]);b.onclick=()=>moLT(g,q.code);left.appendChild(b)}catch(e){}}
+if(card){new MutationObserver(trangTri).observe(card,{childList:true});trangTri()}
+/* vào từ trang ôn tập: ?luyen=mang-N */
+const sp=new URLSearchParams(location.search),m=/^mang-([1-6])$/.exec(sp.get('luyen')||'');
+if(m&&(window.MON||'tin')==='tin'){vaoNhom(+m[1]);try{const u=new URL(location.href);u.searchParams.delete('luyen');u.searchParams.delete('mon');u.hash='nh-MANG';history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+/* trang ôn tập (thẻ khác) gọi lại: vào nhóm ngay trong thẻ game đang mở */
+window.addEventListener('message',e=>{try{if(e.origin!==location.origin)return;const d=e.data||{};if(d.t==='luyen92'&&d.g>=1&&d.g<=6){vaoNhom(+d.g);window.focus()}}catch(x){}});
+}catch(e){console.warn('muc92',e)}})();
+
+</script>
 </body></html>
